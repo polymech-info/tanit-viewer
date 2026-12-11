@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.99 - 4-12
+
+- Tanit Viewer/Chat/Android: VFS:sync/cp
+- Tanit CLI: commander
+- Tanit Viewer/Chat: MPV Video player sound defaults (hot plug fix)
+
+## 1.0.97 - 27-11
+
+- Tanit Viewer/Chat/Android: VFS (docs & CLI)
+
 ## 1.0.96 - 26-11
 
 - Tanit Viewer/Chat: Tray / Services | Node Pair / Tanit Mesh

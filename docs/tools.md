@@ -56,6 +56,23 @@ Params:
 - `type` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  File type shorthand (rg -t): cpp, c, cs, go, html, java, js, json, md, py, rs, sh, swift, ts, toml, xml, yaml, …
 - `whole_word` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  Match whole words only (rg -w).
 
+#### library_search
+
+Search saved recordings, readings, and pictures or videos from a day.
+
+Params:
+- `day` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  today, yesterday, or YYYY-MM-DD.
+- `device` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Only this device id or role (local, phone, desktop), from an earlier hit.
+- `from` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Inclusive start day, YYYY-MM-DD.
+- `include_untranscribed` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  List recordings and readings that have no saved text.
+- `kind` (<span data-cli="meta"><span data-cli="tag" data-variant="enum">one of</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">any</span> <span data-cli="choice">recording</span> <span data-cli="choice">reading</span> <span data-cli="choice">picture</span> <span data-cli="choice">video</span></span></span>)  -  any (default), recording, reading, picture, or video.
+- `limit` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  Max hits.
+- `query` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Words that must all appear in the title or saved text.
+- `roots` (<span data-cli="meta"><span data-cli="type">array</span></span>)  -  Extra folders on this host, such as a camera roll, searched with where=here.
+- `to` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Inclusive end day, YYYY-MM-DD.
+- `transcribe` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  Reserved.
+- `where` (<span data-cli="meta"><span data-cli="tag" data-variant="enum">one of</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">here</span> <span data-cli="choice">peers</span> <span data-cli="choice">all</span></span></span>)  -  here (default) is this device.
+
 #### search_index
 
 Index a file or folder into a temporary document index (markdown headings become chunks).

@@ -12,7 +12,9 @@ hidden: false
 
 # Architecture overview
 
-Each diagram is a standalone interactive HTML file with pan, zoom, search, guided views, and light/dark themes. The `.architecture.json` file next to it is the source.
+Start with the [Tanit and pm-pics system and package map](architecture-overview.md) to trace a sign-in through Zitadel, a model request through LiteLLM, or a CMS request into PostgreSQL or file storage. Its Mermaid diagrams also show the native packages shared by desktop, CLI and Android.
+
+The system diagrams below are standalone interactive HTML files with pan, zoom, search, guided views, and light/dark themes. The `.architecture.json` file next to each is the source.
 
 | Part | Diagram | Source doc |
 |------|---------|------------|

@@ -656,11 +656,11 @@ Allow the agent to persist information between sessions using the memory tools.
 
 Deny-list of agent tool names (one per line). Tools in this list are never dispatched even if their individual Enable* flag is set.
 
-Available tool names as of this build (82 tools):
+Available tool names as of this build (83 tools):
   ?: app_command
   Browser: browser_batch, browser_click, browser_find, browser_navigate, browser_read, browser_scope, browser_select, browser_type
   Computer: app_batch, app_click, app_close, app_drag, app_hotkey, app_inspect_dump, app_inspect_find, app_open, app_screenshot, app_type
-  File: file_glob, file_read, file_search, list_images, search_detail, search_index, search_query
+  File: file_glob, file_read, file_search, library_search, list_images, search_detail, search_index, search_query
   Image: create_video, image_create, image_crop, image_from_camera, image_resize, image_transform, image_understand, ocr_text
   Memory: memory_append_event, memory_find, memory_read, memory_write
   Network: modbus_read, modbus_write, mqtt, ssh_exec
@@ -684,11 +684,11 @@ Allow-list of agent tool names. When non-empty, only tools listed here are avail
 
 Leave empty (default) to allow all tools that are not individually disabled.
 
-Available tool names as of this build (82 tools):
+Available tool names as of this build (83 tools):
   ?: app_command
   Browser: browser_batch, browser_click, browser_find, browser_navigate, browser_read, browser_scope, browser_select, browser_type
   Computer: app_batch, app_click, app_close, app_drag, app_hotkey, app_inspect_dump, app_inspect_find, app_open, app_screenshot, app_type
-  File: file_glob, file_read, file_search, list_images, search_detail, search_index, search_query
+  File: file_glob, file_read, file_search, library_search, list_images, search_detail, search_index, search_query
   Image: create_video, image_create, image_crop, image_from_camera, image_resize, image_transform, image_understand, ocr_text
   Memory: memory_append_event, memory_find, memory_read, memory_write
   Network: modbus_read, modbus_write, mqtt, ssh_exec

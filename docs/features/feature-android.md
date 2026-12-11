@@ -1,8 +1,8 @@
 ---
 title: Tanit on Android
 slug: tanit-android
-description: Chat, voice, documents, and media on the phone — alone with a cloud account, or paired to an office computer that runs the models, tools, index, MCP, and desktop.
-tags: [tanit, android, pairing, tailscale, voice, office, search, mcp, computer-use, lan, agent, research]
+description: Chat, voice, files, sync, and media on the phone — alone with a cloud account, or paired to an office computer that runs the models, tools, index, MCP, and desktop.
+tags: [tanit, android, pairing, tailscale, voice, files, vfs, sync, shared-folders, office, search, mcp, computer-use, lan, agent, research]
 category-id: [knowlede-base]
 private: false
 hidden: false
@@ -13,8 +13,9 @@ hidden: false
 # Tanit in your pocket
 
 Tanit on Android is a phone app for chat, voice notes, reading documents
-aloud, pictures, video, and screen recording. It works with a Tanit cloud
-account on its own.
+aloud, pictures, video, screen recording, and files — this phone, Tanit
+cloud, and shared folders on a paired computer or another phone. It works
+with a Tanit cloud account on its own.
 
 Pair it with a computer that runs Tanit, and the phone becomes the remote
 control for that machine: the model, the tools, the shared folders, the
@@ -47,6 +48,9 @@ addresses, see [Tanit on your network](./feature-network.md).
 - People who need research agents and hundreds of extra tools — search
   across large document sets, images, Office files, recordings, and web
   services — without carrying that stack on the phone.
+- People who keep pictures and project folders on the phone and want
+  scheduled sync to another folder or to a computer share, without a live
+  always-on mirror.
 
 ---
 
@@ -57,11 +61,17 @@ Home opens these apps. Each one is its own place; Chat is not the only door.
 | App | What it does |
 |:----|:-------------|
 | **Chat** | Talk to a cloud model on the phone, or to the paired computer's agent. Live voice, files in the turn, tools the host allows. Can generate a short video from a plain prompt, or animate a prior session still, when a video model is set. |
-| **Voice Recorder** | Takes on this phone. Optional mix with the computer's microphones and what it is playing. Transcribe, change voice, trim, publish. |
-| **Reader** | Pick PDF, EPUB, Office, text, or pictures. Generate a spoken reading. Play it in the background; spoken files sit under the document. |
+| **Voice** | One screen for a recording, a live translation, a spoken document, or a sound monitor. The library keeps each kind on its own pill. |
 | **Images** | Generate, edit, and keep picture sessions beside Chat. |
 | **Video** | Generate clips and open them in the phone player. |
 | **Screen Recorder** | Record this phone's screen into a library of clips. Phone sound, the mic, an optional camera, a 9:16 frame, and a shake to pause or stop. A paired computer can supply the audio. |
+
+**Files** opens from the home header (and from Cloud home / Desktop folders
+rows). It is the same browser Chat, Reader, Voice, and the recorder use when
+they ask you to pick a file or folder. Places cover this phone, Tanit cloud,
+CMS posts and pages, bookmarks, a paired computer's shares, and another
+paired phone's shares. Folder sync and the system Documents provider are
+part of that same stack — detail below.
 
 Settings, sign-in, and the apps sheet sit under those tiles. Share or Open
 with Tanit lands on a chooser that suggests Chat, Reader, Images, Video, or
@@ -192,11 +202,21 @@ A paired computer opens nothing on the phone until you allow it under
 computer until you allow it under **Settings → Devices**.
 
 On the phone, turn on the folders a computer may see: the app's own files,
-pictures, or a folder you pick. **Off** hides them. **Read** lets the
-computer list and open them. **Write** also lets it add, change, and
-delete inside those folders. Pick at least one network — Wi‑Fi, a VPN or
-Tailscale, mobile data, or a cable. The warning on that screen means the
-folder grant is on and no network is selected.
+pictures, or a folder you pick. While any folder is shared, the phone keeps
+a small share service listening so paired devices can reach it. **Off**
+hides them. **Read** lets the other device list and open them. **Write**
+also lets it add, change, and delete inside those folders.
+
+For each paired computer or phone you can pick **which** of your shared
+folders that device may see — not always every share. Pick at least one
+network — Wi‑Fi, a VPN or Tailscale, mobile data, or a cable. The warning
+on that screen means the folder grant is on and no network is selected.
+
+**Library search** on the same screen is separate from folder Read/Write.
+**Off** keeps search quiet. **Titles** lets the paired computer use names
+and excerpts from what you share. **Open** also lets it play recordings
+and read transcripts that sit outside those shared folders. A shared
+recording still does not share its transcript by itself.
 
 Those folders show up in **Places** on the computer, labeled with the
 phone. An unreachable phone keeps the names and marks them offline.
@@ -204,8 +224,9 @@ Opening one then fails until the phone answers. Revoking the phone removes
 the names.
 
 The other direction is unchanged. Folders you mark as shared on the
-computer show up in the phone's file picker and in the system Documents
-provider as Tanit. Paths outside those folders stay on the computer.
+computer show up in the phone's **Files** Places sidebar, in Chat and
+other pickers, and in the system Documents provider as Tanit. Paths
+outside those folders stay on the computer.
 
 Two phones pair with the same code. One shows it and the other scans it,
 both under **Shared folders → Pair**. When the phone showing the code is on
@@ -218,9 +239,111 @@ that computer. Each phone decides what the other may
 open, and on which of its networks. A grant on one phone does not extend
 through the computer to a third device.
 
+After that, the other phone's allowed folders appear under its device name
+in **Files → Places**, the same way a computer's shares appear under
+**Computer**.
+
 The address of a phone folder is that phone's name, not its certificate
 and not the display name you can edit later. Rotating the certificate
 does not rename the folder.
+
+---
+
+## Files on the phone
+
+Home **Files**, **Cloud home**, and **Desktop folders** open one browser.
+Chat, Reader, Voice, Images, Video, and Screen Recorder use the same
+browser when they ask you to pick a file or a folder.
+
+### Places
+
+The sidebar groups what you can open:
+
+| Group | What is there |
+|:------|:--------------|
+| **Phone** | Internal storage, SD or USB volumes when present, and the usual public folders (Downloads, Pictures, DCIM, Movies, Music, Documents) |
+| **Tanit** | This profile's workspace; when signed in, cloud **Home**, **Posts**, and **Pages** |
+| **Bookmarks** | Pins you save from any place |
+| **Computer** | Shared folders from the paired computer |
+| **Peer phones** | Shared folders from another paired phone, under that phone's name |
+
+Quick pills jump to Images, Vids, Music, and Docs on this phone (Android
+may ask for media permission). Pull down to refresh the listing and the
+Places list — including whether a peer mount is online.
+
+Cloud Home and computer shares keep a short list cache and refresh in the
+background, so a brief Wi‑Fi blip does not empty the folder.
+
+SSH, FTP, and raw MTP addresses stay on the desktop file panel. On the
+phone you reach remote trees through shared folders, Tanit cloud, or
+another paired phone — not by typing those URLs into Files.
+
+### Browse and open
+
+List or grid. Sort by name, size, date, or type (folders first). Sort by
+date groups the current folder into familiar ages (today, yesterday, and
+so on). **Recents** is a phone-wide media view with the same age buckets;
+back leaves Recents before it leaves the folder.
+
+Search this folder by name. Options cover contents (including Office text
+on the phone), match case, whole word, regex, and subfolders. On cloud
+Home and desktop shares, search filters the names already loaded for that
+place.
+
+Open a file in the built-in viewers (pictures, audio, video, PDF, text,
+Markdown, Office). Swipe left or right for the next sibling of the same
+kind. From a viewer, **Files** jumps to the parent folder and highlights
+the row. Posts open as galleries; pages open in the themed page viewer.
+
+### Actions
+
+On a row: open, **Add to Chat**, Reader, share, copy, move, rename,
+delete, bookmark, and — on a folder — **Sync**. Copy and move navigate to
+the destination, then **Put here**. Long-press enters multi-select;
+delete runs from the bottom bar after confirm. Swipe a row to ask for
+delete; confirm, and the row shows progress or an error in place.
+
+Rename, move, and delete on a computer share work when that server allows
+them. Copying *onto* a desktop share from Files is not ready yet; open or
+stage a desktop file the other way as usual.
+
+Pick mode (from Chat and the other apps): tap to select, double-tap a file
+to finish, or use this folder when the caller wants a directory.
+
+### Folder sync
+
+On a folder, **Sync** picks another folder — on this phone, or a computer
+share — and when to run.
+
+| Direction | What it does |
+|:----------|:-------------|
+| **One way** | Copies newer files into the other folder. Original times stay. Nothing is deleted. |
+| **Two-way** | A file that exists on only one side is copied to the other. The newer copy wins when both exist. Conflicting versions are kept. Nothing is deleted automatically. Two-way is for two folders on this phone; with a computer folder, use one-way for now. |
+
+Run **now**, once in an hour, every evening, or on a schedule (once,
+interval, daily, weekly, monthly). Saved jobs show under the home
+**Scheduler**, with progress and **Run now**. This is scheduled copy, not
+a live always-on mirror.
+
+### Tanit cloud and CMS in Files
+
+Signed in, **Home** is server storage you can list, open, copy, move,
+rename, and delete from the phone. **Posts** are galleries; **Pages** are
+site pages with an in-app preview. Publishing a file, post, or page into
+Tanit still starts from Chat or Voice; Files is where you browse and
+manage what is already there.
+
+### Other apps — Documents provider
+
+Android's system file picker lists **Tanit**. Roots are the paired
+computer's shared folders and, when signed in, cloud **Home**. Other apps
+can browse, open, create, save, and delete through that provider. A save
+stages on the phone and uploads when the file is closed. Writes from this
+provider to the desktop are capped at a modest size on the phone client;
+large copies from the computer to the phone use the normal share path
+instead. Thumbnails and search are not in the provider yet.
+
+Desktop browsing and SSH/FTP/MTP: [Files](./feature-files.md).
 
 ---
 
@@ -245,9 +368,11 @@ Index Markdown, Office, source, and other text beside the project; query
 by meaning rather than filename. From a paired phone, chat that needs those
 tools asks the desktop agent — the index does not move to the handset.
 
-Browse shared mounts from the composer or the system file picker. Opening
-a shared file downloads a working copy the phone can show. Desktop search
-and index maintenance stay on that host.
+Browse shared mounts from **Files**, the composer, or the system file
+picker. Opening a shared file downloads a working copy the phone can show.
+Folder search on the phone is name-first in the open place; deep library
+search over large trees stays on the desk. Desktop search and index
+maintenance stay on that host.
 
 See [Files](./feature-files.md) for indexing and search on the workstation.
 
@@ -374,38 +499,79 @@ Tanit works without it.
 
 ---
 
-## Voice: notes, reading, and the voice agent
+## Voice
 
-Three different jobs — do not mix them up.
+Voice is one screen. Four pills across the top pick the job: **Record**,
+**Translate**, **Read**, and **Monitor**. **From** is the source and **To**
+is where it goes. The library under the controls has the same split:
+**Recording**, **Translate**, **Reader**, and **Monitor**. A clip stays on
+the pill that made it.
 
-### Voice Recorder
+### Record
 
-Record on this phone. With the computer's audio grant on, pick its
-microphones and what it is playing. The computer mixes those sources into
-one stream. The phone listens, or writes a take. A starred device that has
-gone away leaves that mix once the list has loaded.
+Record on this phone, or from a paired computer. With the computer's audio
+grant on, the microphone list is the phone, the computer's microphones, and
+what the computer is playing. A starred device that has gone away leaves
+that mix once the list has loaded.
 
-**To Phone** plays the mix and saves nothing. Gain at the centre is
-pass-through. Gain at zero is quiet.
-
-The phone's own microphone can join a recording or the speaker on the
-phone. It is not sent to the computer, and it is not played back into the
-computer's speakers. The phone can send what it is playing to one speaker
-on the computer. That path is separate from the microphone.
+**To Phone** plays a computer source on this phone and saves nothing.
+**To Remote Audio** sends the phone microphone to one speaker on the
+computer. Codec, rate, and Opus bitrate sit on that path. PCM leaves the
+capture as it is. Opus is the choice for a poor link.
 
 Transcribe on the phone (local whisper, or Tanit cloud). Realtime captions
-sit on the level meter while a take is open. Change voice, trim, a
-three-band EQ, and publish stay on the recording. Search matches titles
-and the saved transcript. Noise remover and volume leveling are recorder
-options, not the chat agent. Speech uses a saved cloud server even when
-chat is pointed at the paired computer, and it does not switch that preset.
+sit on the take while it is open. Change voice, trim, a three-band EQ, and
+publish stay on the recording. Search matches titles and the saved
+transcript. Noise remover and volume leveling are recorder options, not the
+chat agent. Speech uses a saved cloud server even when chat is pointed at
+the paired computer, and it does not switch that preset.
 
-### Reader
+### Translate
 
-Generate a spoken version of documents and pictures. Background speaking
-can continue after you leave; finished wavs use the system media player.
-Spoken takes hang under the document the same way Voice Recorder lists
-recordings.
+**From Mic** and **To Speech** is a live translation. Favourite languages
+are a row of pills, and a tap switches the target while a translation is
+already running. The microphone list is the same one Record and Monitor
+use. Opus on a computer source is decoded to PCM before it is translated.
+
+### Read
+
+**From Document** or **From Text**, then **To Speech**, speaks a document,
+a picture, or text you type. Background speaking can continue after you
+leave. Finished readings sit on the **Reader** pill.
+
+### Monitor
+
+**From Mic** and **To Monitor** stays listening for a sound. Record, alarm,
+hold, and notification are separate switches. Hold repeats the alarm until
+Dismiss. A fault uses a lower cue. Talk back, off until you turn it on,
+sends this phone's microphone to a speaker on the computer while the
+monitor is armed.
+
+**Transcript** writes what is heard into a pane on this screen. The pane
+follows the latest line, and you can scroll back through the whole text.
+Disarming does not clear it. A saved clip keeps the words that belonged to
+it, and the player shows that transcript beside the audio.
+
+### When the computer drops
+
+If the computer microphone stream dies, or a computer speaker cannot be
+opened, a red banner sits across the top of the Voice screen: the phone
+cannot reach the computer. The phone keeps polling and opens the stream
+again. A refused login stops. The banner goes away when the link is back.
+
+### The player
+
+Opening a take draws the waveform and the transcript under it. Trim,
+volume, EQ, and skip silence are there when the file fits in the editor.
+The transcript is also a markdown file beside the audio. The analyzer
+stays off until its switch is on. Full screen keeps each view mode on
+one line. On a tablet the plot fills the screen and the modes, readings,
+and transport sit in a side column. Play, loop, and a speed menu sit
+with the phone controls. Panning the waveform does not restart analysis.
+A vertical drag on the waterfall moves through the history it has kept,
+in live listening and in playback, and leaves the rest of the screen
+free to scroll when that history cannot move. Dragging back to the newest
+edge follows live again. A seek that jumps the audio clears that history.
 
 ### Voice agent
 
@@ -450,18 +616,21 @@ hardware and the policy.
 | On the phone alone | With a paired computer |
 |:-------------------|:-----------------------|
 | Cloud chat, phone tools, office create/edit in the phone workspace | Chat runs on the computer's agent, models, tools, and shared folders |
-| Voice notes from the phone mic | Notes of the computer, or the computer plus the phone mic mixed on the phone |
+| Voice on this phone: a take, a translation, a reading, or a sound monitor | The same jobs from a computer microphone, or sent to a computer speaker. A lost link shows on the Voice screen and is polled until it returns |
 | Screen recording of the phone, with its sound, mic, and optional camera | The same clip can use the computer's mix instead of the phone's sound |
-| This phone's files stay on the phone | Folders you share appear in Places on the computer. Desktop shared folders open on the phone |
+| **Files**: this phone, workspace, cloud Home / Posts / Pages, bookmarks; one-way or two-way folder sync between local folders; scheduled sync | Shared folders both ways in Places. Browse and open computer shares; one-way sync into a computer folder. Per-device folder picks and library search on the phone |
 | Reader and viewers for files on the phone | Open a shared desktop file, or a file the agent wrote inside a shared folder |
+| Tanit in the system file picker for cloud Home (when signed in) | Same provider also lists the computer's shared folders |
 | Live voice with this phone's mic and the cloud model | The live button still uses this phone's mic. A separate control steers the desktop voice agent |
 | MCP clients you enable on the phone | Desktop MCP catalog — search, research, format-specific, and web tools next to the data |
 | — | Search index, computer use, browser use, local models on that host |
 | — | Watch or record a camera, monitor, or window on the computer |
+| — | Another paired phone's shared folders under that phone's name in Places |
 
 Pairing does not upload the phone's screen, microphone, or private files.
-Folder access, microphones, cameras, chat, and tools stay off until you
-turn them on, on the device that owns them, over Wi‑Fi or Tailscale.
+Folder access, library search, microphones, cameras, chat, and tools stay
+off until you turn them on, on the device that owns them, over Wi‑Fi or
+Tailscale.
 
 ---
 
@@ -470,6 +639,6 @@ turn them on, on the device that owns them, over Wi‑Fi or Tailscale.
 - [Tanit on your network](./feature-network.md) — pairing, Tailscale, remote audio and video
 - [Tanit AI](./feature-ai.md) — models, presets, MCP, policy
 - [Tanit Audio](./feature-audio.md) — record, STT/TTS, voice commands, realtime
-- [Files](./feature-files.md) — browse, index, semantic search, MCP beside large trees
+- [Files](./feature-files.md) — desktop browse, SSH/FTP/MTP, index, semantic search, MCP beside large trees
 - [Tanit Security](./feature-security.md) — consent and governance
 

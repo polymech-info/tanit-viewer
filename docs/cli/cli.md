@@ -1040,7 +1040,7 @@ Options:
 - `paths` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Sources and destination folder. Last path is dest unless --dst is set.
 - `-s,--src` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Source path, glob, or URI (repeatable). ${CWD} ${KNOWNFOLDER:…} ${ENV:…} ${SRC_NAME} …
 - `-d,--dst,--dest` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Destination folder path or URI. Same ${…} variables as --src.
-- `--conflict` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Conflict strategy: error (default), overwrite, skip, rename, if-newer.
+- `--conflict` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Conflict strategy: error (default), overwrite, skip, rename, if-newer, append, reget (resume).
 - `--overwrite` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Overwrite existing dest files.
 - `--skip` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Skip existing dest files.
 - `--rename` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Rename dest when it already exists.
@@ -1050,7 +1050,9 @@ Options:
 - `--mask` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Per-directory mask: gitignore (default) or ignore (.ignore).
 - `--no-gitignore` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Do not apply .gitignore / .ignore rules.
 - `--include-vcs` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Also copy .git / .svn / .hg trees (skipped by default).
+- `--verify` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Read the source and the new file and compare every byte. The size check always runs.
 - `--dry-run` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Expand sources and dest; do not copy.
+- `--ui` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Interactive TTY progress + Manual conflict dialogs (FTXUI). Seeded --if-newer/--skip/… still auto-apply for Exists.
 
 **Example**
 
@@ -1061,20 +1063,26 @@ tanit-cli cp
 **Full example**
 
 ```sh
-tanit-cli cp paths '{}' -s '{}' -d 'foo' --conflict 'foo' --overwrite --skip --rename --if-newer --include '{}' --exclude '{}' --mask 'foo' --no-gitignore --include-vcs --dry-run
+tanit-cli cp paths '{}' -s '{}' -d 'foo' --conflict 'foo' --overwrite --skip --rename --if-newer --include '{}' --exclude '{}' --mask 'foo' --no-gitignore --include-vcs --verify --dry-run --ui
 ```
 
 ##### Examples
 
-`cp` and `copy` copy through the same queue as the file panel. The last path is the destination folder unless `--dst` is set. Quote globs and any URI that contains a space. A finished copy emits each destination path as a run artifact.
+`cp` and `copy` copy through the same queue as the file panel. The last path is the destination folder unless `--dst` is set. A folder source lands as a folder inside that destination. Quote globs and any URI that contains a space. A finished copy emits each destination path as a run artifact.
+
+The new file must match the source size. `--verify` also reads both files and compares every byte. A symlink or junction is not followed. Copying a folder into its own child fails. A leftover `name.part` is not reused.
+
+For a repeated copy of a folder's contents, with newer files winning, use `sync`.
 
 `${CWD}`, `${ENV:…}`, `${KNOWNFOLDER:Desktop}`, and `${SRC_NAME}` expand in `--src` and `--dst`.
+
+On **PowerShell**, single-quote Tanit `${…}` tokens (or use `--dst '…'`). Double-quoted `"${KNOWNFOLDER:Desktop}"` is eaten by PowerShell as a drive-scoped variable and the dest vanishes, which surfaces as `missing source`.
 
 **Local folder**
 
 ```sh
 tanit-cli cp report.pdf notes.md ./out
-tanit-cli cp "shots/*.{jpg,png}" --dst "${KNOWNFOLDER:Desktop}"
+tanit-cli cp "shots/*.{jpg,png}" --dst '${KNOWNFOLDER:Desktop}'
 ```
 
 **Preview, then copy**
@@ -1106,14 +1114,79 @@ tanit-cli cp diagram.png vfs://home/public
 tanit-cli cp vfs://models/weights/model.gguf ./models --if-newer
 ```
 
-**Phone or camera** (folder names come from the device)
+**Phone or camera (MTP)** (folder names come from the device)
 
 ```sh
 tanit-cli cp "mtp://realme/Internal storage/DCIM/IMG.jpg" ./inbox
 tanit-cli cp shot.jpg "mtp://realme/Internal storage/DCIM"
 ```
 
-Copy a phone file to a local folder, then copy that folder to SSH, FTP, or VFS. One command cannot put the phone on one side and SSH, FTP, or VFS on the other.
+MTP cannot sit on one side of a copy while SSH, FTP, or VFS sits on the other. A `vfs://phone-…` file can. The bytes land in a temporary file, then the other side reads that file.
+
+```sh
+tanit-cli cp vfs://phone-0e404e231f39ff6c/pictures/a.jpg ssh://workshop/opt/incoming
+```
+
+**Phone shared folders (`vfs://phone-…`)** — dial-book peer from `node peers`. Discover mounts with `node ls`, then copy. Put include/exclude globs on flags, not in the URI (`vfs://…/*.jpg` is not expanded on the phone).
+
+###### Full backup (whole mount)
+
+```sh
+tanit-cli node peers --json
+tanit-cli node ls phone-0e404e231f39ff6c --json
+tanit-cli cp --dry-run --json --dst '${KNOWNFOLDER:Desktop}/phone-backup/pictures' vfs://phone-0e404e231f39ff6c/pictures
+tanit-cli cp --dst '${KNOWNFOLDER:Desktop}/phone-backup/pictures' vfs://phone-0e404e231f39ff6c/pictures
+tanit-cli cp --dst '${KNOWNFOLDER:Desktop}/phone-backup/dcim' vfs://phone-0e404e231f39ff6c/dcim
+```
+
+###### Partial backup (include / exclude)
+
+```sh
+tanit-cli node ls vfs://phone-0e404e231f39ff6c/dcim/Camera --glob "*.{jpg,jpeg,png,mp4}" --json
+tanit-cli cp --dst '${KNOWNFOLDER:Desktop}/phone-photos' vfs://phone-0e404e231f39ff6c/dcim/Camera --include "*.jpg" --include "*.jpeg" --include "*.png" --include "*.mp4" --exclude "*.tmp"
+```
+
+###### Incremental backup (auto conflict)
+
+Default conflict policy is `error`: a second run stops on the first file that already exists. Pick an auto strategy so re-runs only pull what you want. Convenience flags (`--if-newer`, `--skip`, …) are aliases of `--conflict …`.
+
+Preview what would change, then sync only newer sources (usual daily backup):
+
+```sh
+tanit-cli cp --dry-run --json --if-newer --dst '${KNOWNFOLDER:Desktop}/phone-backup/dcim' vfs://phone-0e404e231f39ff6c/dcim
+tanit-cli cp --if-newer --dst '${KNOWNFOLDER:Desktop}/phone-backup/dcim' vfs://phone-0e404e231f39ff6c/dcim
+tanit-cli cp --conflict if-newer --include "*.jpg" --include "*.mp4" --dst '${KNOWNFOLDER:Desktop}/phone-photos' vfs://phone-0e404e231f39ff6c/dcim/Camera
+```
+
+Fill gaps without ever overwriting an existing dest (new camera rolls only):
+
+```sh
+tanit-cli cp --skip --dst '${KNOWNFOLDER:Desktop}/phone-backup/pictures' vfs://phone-0e404e231f39ff6c/pictures
+```
+
+Resume a truncated **local** dest after an interrupted pull (`reget` / `resume` continues from dest size when the source is larger; `append` keeps dest bytes and writes the full source after them). Neither applies to remote destinations:
+
+```sh
+tanit-cli cp --conflict reget --include "*.mp4" --dst '${KNOWNFOLDER:Desktop}/phone-videos' vfs://phone-0e404e231f39ff6c/dcim/Camera
+tanit-cli cp --conflict append --dst '${KNOWNFOLDER:Desktop}/phone-videos' vfs://phone-0e404e231f39ff6c/dcim/Camera/VID_001.mp4
+```
+
+Clobber or keep a sibling name when you intentionally want that:
+
+```sh
+tanit-cli cp --overwrite --dst '${KNOWNFOLDER:Desktop}/phone-backup/dcim' vfs://phone-0e404e231f39ff6c/dcim
+tanit-cli cp --rename --dst '${KNOWNFOLDER:Desktop}/phone-backup/dcim' vfs://phone-0e404e231f39ff6c/dcim
+```
+
+###### Interactive progress + conflict dialogs (`--ui`)
+
+FTXUI TTY: batch + current-file gauges, speed, Esc / Ctrl+C cancel, and Manual conflict dialogs (Overwrite / Skip / Rename / If newer / Append / Reget / …, plus Skip all / Retry on IO faults). Needs an interactive terminal. Arrow keys or `1`–`9`, then Enter. Seeded autos (`--if-newer`, `--skip`, `--conflict reget`, …) still apply for Exists without prompting; other issues still open the dialog.
+
+```sh
+tanit-cli cp --ui --dst '${KNOWNFOLDER:Desktop}/phone-photos' vfs://phone-0e404e231f39ff6c/dcim/Camera --include "*.jpg"
+tanit-cli cp --ui --if-newer --dst '${KNOWNFOLDER:Desktop}/phone-backup/pictures' vfs://phone-0e404e231f39ff6c/pictures
+tanit-cli cp --ui --conflict reget --include "*.mp4" --dst '${KNOWNFOLDER:Desktop}/phone-videos' vfs://phone-0e404e231f39ff6c/dcim/Camera
+```
 
 **Keep or drop names**
 
@@ -1130,7 +1203,7 @@ Options:
 - `paths` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Sources and destination folder. Last path is dest unless --dst is set.
 - `-s,--src` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Source path, glob, or URI (repeatable). ${CWD} ${KNOWNFOLDER:…} ${ENV:…} ${SRC_NAME} …
 - `-d,--dst,--dest` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Destination folder path or URI. Same ${…} variables as --src.
-- `--conflict` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Conflict strategy: error (default), overwrite, skip, rename, if-newer.
+- `--conflict` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Conflict strategy: error (default), overwrite, skip, rename, if-newer, append, reget (resume).
 - `--overwrite` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Overwrite existing dest files.
 - `--skip` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Skip existing dest files.
 - `--rename` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Rename dest when it already exists.
@@ -1140,7 +1213,9 @@ Options:
 - `--mask` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Per-directory mask: gitignore (default) or ignore (.ignore).
 - `--no-gitignore` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Do not apply .gitignore / .ignore rules.
 - `--include-vcs` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Also copy .git / .svn / .hg trees (skipped by default).
+- `--verify` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Read the source and the new file and compare every byte. The size check always runs.
 - `--dry-run` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Expand sources and dest; do not move.
+- `--ui` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Interactive TTY progress + Manual conflict dialogs (FTXUI). Seeded --if-newer/--skip/… still auto-apply for Exists.
 
 **Example**
 
@@ -1151,7 +1226,7 @@ tanit-cli mv
 **Full example**
 
 ```sh
-tanit-cli mv paths '{}' -s '{}' -d 'foo' --conflict 'foo' --overwrite --skip --rename --if-newer --include '{}' --exclude '{}' --mask 'foo' --no-gitignore --include-vcs --dry-run
+tanit-cli mv paths '{}' -s '{}' -d 'foo' --conflict 'foo' --overwrite --skip --rename --if-newer --include '{}' --exclude '{}' --mask 'foo' --no-gitignore --include-vcs --verify --dry-run --ui
 ```
 
 ##### Examples
@@ -1290,7 +1365,7 @@ tanit-cli touch vfs://home/inbox/empty.txt --overwrite --json
 
 #### search
 
-Unified search. Subcommands: search (files), index, detail, action.
+Unified search. Subcommands: search (files), index, detail, action, library.
 
 **Example**
 
@@ -1678,6 +1753,38 @@ tanit-cli search action
 
 ```sh
 tanit-cli search action input '{}' --log-level 'info' --mode '{}' --content '{}' --backend '{}' --sort 'auto' -q 'foo' --type 'foo' --indexer 'own' --grep --names-only --fuzzy --no-fuzzy --fuzzy-limit 20 --regex --case-sensitive --whole-word --no-recursive --include-hidden --no-gitignore --follow-symlinks --no-skip-binary -C 0 -B 0 -A 0 --multiline --output-mode 'content' --head-limit 0 --offset 0 --max 0 --max-per-file 0 --max-file-size 0 --include '{}' --exclude '{}' --exclude-dir '{}' --dry-run --stream --md --markdown 'auto' --markdown-color 'auto' --action 'replace' --replacement 'foo' --reference-image '{}'
+```
+
+---
+
+#### search library
+
+Search recordings, readings, and pictures or videos in a Tanit profile or media folder.
+
+Options:
+
+- `--root` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Profile directory or media folder. Repeat for another device.
+- `--device` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Device id for each --root, or one id applied to every root.
+- `--role` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - phone, desktop, or local. One value applies to every root, or one per --root.
+- `--query` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Words that must all appear in the title or saved text.
+- `--kind` (<span data-cli="meta"><span data-cli="type">TEXT</span>, <span data-cli="default">default <span data-cli="value">any</span></span></span>) - any | recording | reading | picture | video
+- `--day` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - today, yesterday, or YYYY-MM-DD (local calendar day).
+- `--from` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Inclusive start day, YYYY-MM-DD.
+- `--to` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Inclusive end day, YYYY-MM-DD.
+- `--limit` (<span data-cli="meta"><span data-cli="type">INT</span>, <span data-cli="default">default <span data-cli="value">20</span></span></span>) - Max hits
+- `--hide-untranscribed` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Omit recordings and readings that have no saved text.
+- `--transcribe` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Reserved. Does not generate a transcript; the result says so.
+
+**Example**
+
+```sh
+tanit-cli search library
+```
+
+**Full example**
+
+```sh
+tanit-cli search library --root '{}' --device '{}' --role '{}' --query 'foo' --kind 'any' --day 'foo' --from 'foo' --to 'foo' --limit 20 --hide-untranscribed --transcribe
 ```
 
 #### duplicates
@@ -2314,8 +2421,8 @@ Options:
 - `--planner-budget` (<span data-cli="meta"><span data-cli="type">INT</span>, <span data-cli="default">default <span data-cli="value">8</span></span></span>) - Maximum tool schemas the planner may pre-expand before falling back to the full catalog.
 - `--no-parallel-tools` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Disable concurrent tool dispatch and fall back to serial execution. Parallel dispatch (P6) is on by default; use this flag to opt out.
 - `--parallel-tools` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Dispatch all tool calls in a single LLM response concurrently (std::async). On by default — this flag is accepted for compatibility but is a no-op unless --no-parallel-tools was previously applied.
-- `--disable-tools` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Comma- or semicolon-separated enabled tools to omit. Built-ins: list_images, file_glob, file_read, file_search, search_index, search_query, search_detail, image_resize, image_crop, image_transform, image_create, create_video, image_understand, image_from_camera, ocr_text, write_file, office_create, office_view, office_get, office_query, office_add, office_set, office_remove, office_move, office_swap, office_batch, office_validate, file_compose, download_url, file_str_replace, file_delete, speak, play_file, suspend_voice, audio_transcribe, ask_user, schedule_at, schedule_in, schedule_every, schedule_cancel, schedule_list, memory_read, memory_write, memory_append_event, memory_find, run, run_sequence, info_lookup, ssh_exec, mqtt, modbus_read, modbus_write, service_page_create, service_page_update, service_page_list, service_page_get, service_files_list, service_files_get, service_files_upload, service_files_delete, service_files_link, service_search, create_command, app_inspect_dump, app_inspect_find, app_screenshot, app_click, app_drag, app_open, app_type, app_hotkey, app_close, app_batch, browser_read, browser_find, browser_scope, browser_click, browser_type, browser_select, browser_batch, browser_navigate, app_command. MCP tools use mcp_<server>__<tool>; run `llm agent --help` for a live list. Ineffective with --no-tools
-- `--enable-tools` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Comma- or semicolon-separated tool names to allow (whitelist). Only these tools will be offered to the model; all others are hidden. Overrides --disable-tools. Built-ins: list_images, file_glob, file_read, file_search, search_index, search_query, search_detail, image_resize, image_crop, image_transform, image_create, create_video, image_understand, image_from_camera, ocr_text, write_file, office_create, office_view, office_get, office_query, office_add, office_set, office_remove, office_move, office_swap, office_batch, office_validate, file_compose, download_url, file_str_replace, file_delete, speak, play_file, suspend_voice, audio_transcribe, ask_user, schedule_at, schedule_in, schedule_every, schedule_cancel, schedule_list, memory_read, memory_write, memory_append_event, memory_find, run, run_sequence, info_lookup, ssh_exec, mqtt, modbus_read, modbus_write, service_page_create, service_page_update, service_page_list, service_page_get, service_files_list, service_files_get, service_files_upload, service_files_delete, service_files_link, service_search, create_command, app_inspect_dump, app_inspect_find, app_screenshot, app_click, app_drag, app_open, app_type, app_hotkey, app_close, app_batch, browser_read, browser_find, browser_scope, browser_click, browser_type, browser_select, browser_batch, browser_navigate, app_command. Ineffective with --no-tools.
+- `--disable-tools` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Comma- or semicolon-separated enabled tools to omit. Built-ins: list_images, file_glob, file_read, file_search, library_search, search_index, search_query, search_detail, image_resize, image_crop, image_transform, image_create, create_video, image_understand, image_from_camera, ocr_text, write_file, office_create, office_view, office_get, office_query, office_add, office_set, office_remove, office_move, office_swap, office_batch, office_validate, file_compose, download_url, file_str_replace, file_delete, speak, play_file, suspend_voice, audio_transcribe, ask_user, schedule_at, schedule_in, schedule_every, schedule_cancel, schedule_list, memory_read, memory_write, memory_append_event, memory_find, run, run_sequence, info_lookup, ssh_exec, mqtt, modbus_read, modbus_write, service_page_create, service_page_update, service_page_list, service_page_get, service_files_list, service_files_get, service_files_upload, service_files_delete, service_files_link, service_search, create_command, app_inspect_dump, app_inspect_find, app_screenshot, app_click, app_drag, app_open, app_type, app_hotkey, app_close, app_batch, browser_read, browser_find, browser_scope, browser_click, browser_type, browser_select, browser_batch, browser_navigate, app_command. MCP tools use mcp_<server>__<tool>; run `llm agent --help` for a live list. Ineffective with --no-tools
+- `--enable-tools` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Comma- or semicolon-separated tool names to allow (whitelist). Only these tools will be offered to the model; all others are hidden. Overrides --disable-tools. Built-ins: list_images, file_glob, file_read, file_search, library_search, search_index, search_query, search_detail, image_resize, image_crop, image_transform, image_create, create_video, image_understand, image_from_camera, ocr_text, write_file, office_create, office_view, office_get, office_query, office_add, office_set, office_remove, office_move, office_swap, office_batch, office_validate, file_compose, download_url, file_str_replace, file_delete, speak, play_file, suspend_voice, audio_transcribe, ask_user, schedule_at, schedule_in, schedule_every, schedule_cancel, schedule_list, memory_read, memory_write, memory_append_event, memory_find, run, run_sequence, info_lookup, ssh_exec, mqtt, modbus_read, modbus_write, service_page_create, service_page_update, service_page_list, service_page_get, service_files_list, service_files_get, service_files_upload, service_files_delete, service_files_link, service_search, create_command, app_inspect_dump, app_inspect_find, app_screenshot, app_click, app_drag, app_open, app_type, app_hotkey, app_close, app_batch, browser_read, browser_find, browser_scope, browser_click, browser_type, browser_select, browser_batch, browser_navigate, app_command. Ineffective with --no-tools.
 
 **Session**
 - `--multi-turn` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Enable session memory across turns (default: on).
@@ -2864,13 +2971,141 @@ tanit-cli node serve --host '127.0.0.1' --port 8090 --serve-api-key 'foo' --lan 
 
 #### node devices
 
-List paired phones.
+List phones paired to this computer (what we grant them).
 
 **Example**
 
 ```sh
 tanit-cli node devices
 ```
+
+##### Examples
+
+Phones paired **to** this computer (what we grant them), not the dial book used for `cp vfs://…`.
+
+```sh
+tanit-cli node devices
+tanit-cli node devices --json
+```
+
+---
+
+#### node peers
+
+List dial-book phones this computer can pull shared folders from (vfs://).
+
+**Example**
+
+```sh
+tanit-cli node peers
+```
+
+##### Examples
+
+Dial-book phones this computer can pull from (`lan/peers.json`). Authority is the `phone-…` id used in `vfs://` and `cp`.
+
+```sh
+tanit-cli node peers
+tanit-cli node peers --json
+```
+
+`token=held` means a wrapped dial token is stored. `urls=0` means the phone has not announced an address yet.
+
+---
+
+#### node info
+
+Show one pair-device or dial-book peer. Peers also probe live grant and mounts.
+
+Options:
+
+- `id` (<span data-cli="meta"><span data-cli="type">TEXT</span>, <span data-cli="tag" data-variant="required">required</span></span>) - Pair-device id or phone-… authority
+- `--offline` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Dial-book peers: skip live grant/mounts probe.
+
+**Example**
+
+```sh
+tanit-cli node info id <id>
+```
+
+**Full example**
+
+```sh
+tanit-cli node info id 'foo' --offline
+```
+
+##### Examples
+
+One pair-device id, or a dial-book `phone-…` authority. Peers also probe live grant and mounts unless `--offline`.
+
+```sh
+tanit-cli node info phone-0e404e231f39ff6c
+tanit-cli node info phone-0e404e231f39ff6c --json
+tanit-cli node info phone-0e404e231f39ff6c --offline --json
+tanit-cli node info desk-a --json
+```
+
+---
+
+#### node doctor
+
+Compare the pair-row token with the dial book and probe the phone. Prints fingerprints, not tokens.
+
+Options:
+
+- `id` (<span data-cli="meta"><span data-cli="type">TEXT</span>, <span data-cli="tag" data-variant="required">required</span></span>) - Phone id (phone-…)
+- `--offline` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Skip the live mounts probe.
+
+**Example**
+
+```sh
+tanit-cli node doctor id <id>
+```
+
+**Full example**
+
+```sh
+tanit-cli node doctor id 'foo' --offline
+```
+
+---
+
+#### node ls
+
+List shared mounts or a folder on a dial-book phone.
+
+Options:
+
+- `path` (<span data-cli="meta"><span data-cli="type">TEXT</span>, <span data-cli="tag" data-variant="required">required</span></span>) - vfs://phone-…[/mount[/path]] or phone-…[/mount[/path]]. Bare phone-… lists mounts.
+- `--glob` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Leaf-name glob applied on the phone before paging.
+- `--detail` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - basic (name/type) or details (size/mtime/mime). Default details.
+- `--limit` (<span data-cli="meta"><span data-cli="type">UINT</span></span>) - Max entries per page (0 = server default).
+- `--after` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Continue after this leaf name (from a prior next cursor).
+
+**Example**
+
+```sh
+tanit-cli node ls path <path>
+```
+
+**Full example**
+
+```sh
+tanit-cli node ls path 'foo' --glob 'foo' --detail 'details' --limit 0 --after 'foo'
+```
+
+##### Examples
+
+List shared mounts or a folder on a dial-book phone. Bare `phone-…` lists mounts; a path lists that folder. Quote globs.
+
+```sh
+tanit-cli node ls phone-0e404e231f39ff6c
+tanit-cli node ls phone-0e404e231f39ff6c --json
+tanit-cli node ls vfs://phone-0e404e231f39ff6c/pictures --json
+tanit-cli node ls vfs://phone-0e404e231f39ff6c/dcim/Camera --glob "*.jpg"
+```
+
+Plan a backup without writing by combining `ls` with `cp --dry-run` (see `cp` examples).
 
 ---
 
@@ -4064,6 +4299,32 @@ tanit-cli service files remove inbox/a.pdf inbox/b.pdf --json
 
 ```sh
 tanit-cli service files remove scratch/tmp.bin --mount home
+```
+
+---
+
+#### service files copy
+
+POST /api/vfs/copy. Destination mount must be home. A shared mount can be the source.
+
+Options:
+
+- `source` (<span data-cli="meta"><span data-cli="type">TEXT</span>, <span data-cli="tag" data-variant="required">required</span></span>) - Source path inside --mount
+- `dest` (<span data-cli="meta"><span data-cli="type">TEXT</span>, <span data-cli="tag" data-variant="required">required</span></span>) - Destination path inside --dest-mount
+- `--mount` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Source VFS mount (default: home).
+- `--dest-mount` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Destination VFS mount (default: home).
+- `--server-url` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - CMS host for this command only. Default: login pin, else env SERVER_URL.
+
+**Example**
+
+```sh
+tanit-cli service files copy source <value> dest <value>
+```
+
+**Full example**
+
+```sh
+tanit-cli service files copy source 'foo' dest 'foo' --mount 'home' --dest-mount 'home' --server-url 'foo'
 ```
 
 ---
@@ -5584,7 +5845,9 @@ Options:
 
 **STT**
 - `--stt` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Enable speech-to-text alongside recording (live ElevenLabs or batch Whisper). Implied by --text-out, --subtitle-format, --provider, or --model. Without STT flags, --dst records audio only (.wav or .m4a/.aac by extension). Batch Whisper with .m4a uses a temporary WAV for transcription.
-- `--provider` (<span data-cli="meta"><span data-cli="tag" data-variant="enum">one of</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">elevenlabs</span> <span data-cli="choice">tanit</span> <span data-cli="choice">openrouter</span> <span data-cli="choice">whisper</span> <span data-cli="choice">windows</span></span></span>) - STT provider. Implies transcription when no --dst/--text-out is set. Currently supported: elevenlabs (Scribe v2 Realtime), tanit (Whisper batch), openrouter (batch transcription), whisper (local whisper.cpp, offline), or windows (Windows AI speech when the packaged runtime registers it, no API key). Defaults to chat.stt_provider from app settings.
+- `--diarize` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Label speakers on a finished file (--from-wav). Uses Scribe v3 batch: ElevenLabs directly, or the Tanit /elevenlabs passthrough. Live recording stays on the realtime socket.
+- `--diarize-fixture` (<span data-cli="meta"><span data-cli="type">TEXT:FILE</span></span>) - Parse a saved Scribe JSON file and print speaker turns. No network.
+- `--provider` (<span data-cli="meta"><span data-cli="tag" data-variant="enum">one of</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">elevenlabs</span> <span data-cli="choice">tanit</span> <span data-cli="choice">openrouter</span> <span data-cli="choice">whisper</span> <span data-cli="choice">windows</span></span></span>) - STT provider. Implies transcription when no --dst/--text-out is set. Currently supported: elevenlabs (Scribe v2 Realtime, Scribe v3 batch with --diarize), tanit (Whisper batch, or Scribe diarize through the passthrough), openrouter (batch transcription), whisper (local whisper.cpp, offline), or windows (Windows AI speech when the packaged runtime registers it, no API key). Defaults to chat.stt_provider from app settings.
 - `--model` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - STT model override. For --provider whisper this may be a ggml model path, for example ${MODELS_DIR}/ggml-base.en.bin. Defaults to Chat Provider voice model settings.
 - `--api-key` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - API key for the selected STT provider (--provider elevenlabs → xi-api-key). Also used as the TTS key when --voice-id is set. Falls back to the provider entry in App Settings when omitted.
 - `--from-wav` (<span data-cli="meta"><span data-cli="type">TEXT:FILE</span></span>) - Transcribe an existing WAV file instead of capturing from the mic (batch providers only: whisper local / pixlwiz). Implies --stt. Prints the transcript and exits; combine with --text-out / --subtitle-format to write files.
@@ -5615,7 +5878,7 @@ tanit-cli audio record
 **Full example**
 
 ```sh
-tanit-cli audio record --dst 'foo' --input 'foo' --input-source 'mic' --desktop 'foo' --mic-gain '1' --desktop-gain '1' --sample-rate 0 --channels 0 --filter 'deepfilter' --filter-model 'foo' --atten '100' --post-filter --no-delay --output 'foo' --connect 'foo' --connect-timeout-ms 30000 --connect-delay-ms 0 --duration 0 --seconds 0 --hud --stt --provider 'elevenlabs' --model 'foo' --backend 'gpu' --gpu-device 0 --flash-attn 'auto' --threads 0 --language 'auto' --api-key 'foo' --from-wav 'foo' --voice-id 'foo' --model-id 'eleven_v3' --silence-ms 1500 --text-out 'foo' --subtitle-format 'none' --subtitle-path 'foo' --subtitle-max-chars 42 --subtitle-max-lines 2
+tanit-cli audio record --dst 'foo' --input 'foo' --input-source 'mic' --desktop 'foo' --mic-gain '1' --desktop-gain '1' --sample-rate 0 --channels 0 --filter 'deepfilter' --filter-model 'foo' --atten '100' --post-filter --no-delay --output 'foo' --connect 'foo' --connect-timeout-ms 30000 --connect-delay-ms 0 --duration 0 --seconds 0 --hud --stt --diarize --diarize-fixture 'foo' --provider 'elevenlabs' --model 'foo' --backend 'gpu' --gpu-device 0 --flash-attn 'auto' --threads 0 --language 'auto' --api-key 'foo' --from-wav 'foo' --voice-id 'foo' --model-id 'eleven_v3' --silence-ms 1500 --text-out 'foo' --subtitle-format 'none' --subtitle-path 'foo' --subtitle-max-chars 42 --subtitle-max-lines 2
 ```
 
 ##### Examples
@@ -8320,6 +8583,30 @@ tanit-cli test core phone-vfs
 
 ---
 
+#### test core journal
+
+Binary task journal: replay, torn tail, compaction, and a damaged record.
+
+**Example**
+
+```sh
+tanit-cli test core journal
+```
+
+---
+
+#### test core reconcile
+
+Two-way planner: archive comparison, conflicts, pending deletes, and the delete cap.
+
+**Example**
+
+```sh
+tanit-cli test core reconcile
+```
+
+---
+
 #### test core lan-grant
 
 Pair file rules in process: pairing grants nothing, networks, revisions, revoke, rotation.
@@ -8347,6 +8634,7 @@ Options:
 - `--url` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - https:// address for dial
 - `--authority` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - vfs name of this listener
 - `--port` (<span data-cli="meta"><span data-cli="type">INT</span></span>) - Listener port for announce
+- `--revision` (<span data-cli="meta"><span data-cli="type">INT</span></span>) - Generation last read. A mismatch is rejected.
 - `--pin` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - SHA-256 of the peer certificate
 - `--token-stdin` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Read the peer token from stdin
 
@@ -8359,7 +8647,7 @@ tanit-cli test core lan-peer
 **Full example**
 
 ```sh
-tanit-cli test core lan-peer --file 'foo' --op 'show' --id 'foo' --name 'foo' --vfs 'off' --network '{}' --url '{}' --authority 'phone-test' --port 0 --pin 'foo' --token-stdin
+tanit-cli test core lan-peer --file 'foo' --op 'show' --id 'foo' --name 'foo' --vfs 'off' --network '{}' --url '{}' --authority 'phone-test' --port 0 --revision -1 --pin 'foo' --token-stdin
 ```
 
 ---
@@ -10366,7 +10654,7 @@ Options:
 - `--preset` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Chat settings preset name or id. If omitted, uses preset `Default`, or the lone saved preset.
 - `--bind` (<span data-cli="meta"><span data-cli="type">TEXT</span>, <span data-cli="default">default <span data-cli="value">127.0.0.1</span></span></span>) - Interface/address for MCP HTTP. Default: 127.0.0.1 (loopback only).
 - `--port` (<span data-cli="meta"><span data-cli="type">INT:INT in [1 - 65535]</span>, <span data-cli="default">default <span data-cli="value">4444</span></span></span>) - First TCP port to try for MCP HTTP (default 4444; next free port if busy)
-- `--disable-tools` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Comma- or semicolon-separated enabled tools to omit. Built-ins: list_images, file_glob, file_read, file_search, search_index, search_query, search_detail, image_resize, image_crop, image_transform, image_create, create_video, image_understand, image_from_camera, ocr_text, write_file, office_create, office_view, office_get, office_query, office_add, office_set, office_remove, office_move, office_swap, office_batch, office_validate, file_compose, download_url, file_str_replace, file_delete, speak, play_file, suspend_voice, audio_transcribe, ask_user, schedule_at, schedule_in, schedule_every, schedule_cancel, schedule_list, memory_read, memory_write, memory_append_event, memory_find, run, run_sequence, info_lookup, ssh_exec, mqtt, modbus_read, modbus_write, service_page_create, service_page_update, service_page_list, service_page_get, service_files_list, service_files_get, service_files_upload, service_files_delete, service_files_link, service_search, create_command, app_inspect_dump, app_inspect_find, app_screenshot, app_click, app_drag, app_open, app_type, app_hotkey, app_close, app_batch, browser_read, browser_find, browser_scope, browser_click, browser_type, browser_select, browser_batch, browser_navigate, app_command. MCP tools use mcp_<server>__<tool>; run `llm agent --help` for a live list. Ineffective with --no-tools
+- `--disable-tools` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Comma- or semicolon-separated enabled tools to omit. Built-ins: list_images, file_glob, file_read, file_search, library_search, search_index, search_query, search_detail, image_resize, image_crop, image_transform, image_create, create_video, image_understand, image_from_camera, ocr_text, write_file, office_create, office_view, office_get, office_query, office_add, office_set, office_remove, office_move, office_swap, office_batch, office_validate, file_compose, download_url, file_str_replace, file_delete, speak, play_file, suspend_voice, audio_transcribe, ask_user, schedule_at, schedule_in, schedule_every, schedule_cancel, schedule_list, memory_read, memory_write, memory_append_event, memory_find, run, run_sequence, info_lookup, ssh_exec, mqtt, modbus_read, modbus_write, service_page_create, service_page_update, service_page_list, service_page_get, service_files_list, service_files_get, service_files_upload, service_files_delete, service_files_link, service_search, create_command, app_inspect_dump, app_inspect_find, app_screenshot, app_click, app_drag, app_open, app_type, app_hotkey, app_close, app_batch, browser_read, browser_find, browser_scope, browser_click, browser_type, browser_select, browser_batch, browser_navigate, app_command. MCP tools use mcp_<server>__<tool>; run `llm agent --help` for a live list. Ineffective with --no-tools
 
 **Example**
 
