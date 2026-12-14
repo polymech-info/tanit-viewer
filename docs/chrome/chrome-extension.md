@@ -38,7 +38,7 @@ The extension must call `chrome.runtime.connectNative("com.polymech.tanit.chrome
 
 Stable extension ID (from committed `manifest.key`):
 
-`bhpeejlpjkdlbibojmbdhdcondflmban`
+`hophhmifpnfjlknfgofjpbpgmahkhmhh`
 
 ## Native host registration (Chrome lookup)
 
@@ -102,10 +102,10 @@ Then **Load unpacked** once per Chrome profile (section D below), or install the
 From a source tree:
 
 ```text
-npm run build:tanit-chrome
-npm run build:cpp
-npm run install:tanit-chrome
+npm run update-chrome
 ```
+
+This rebuilds the unpacked extension, Windows host and CLI, registers and verifies the host for the current user, then creates the store ZIP. It does not upload the package. Close any running copies of the repo host and CLI first; the build does not terminate other Tanit sessions.
 
 Optional: launch Chrome with the unpacked extension for one session:
 
@@ -127,9 +127,26 @@ Chrome cannot permanently pin an unpacked extension without enterprise policy. E
    `<install-root>\extension\tanit-chrome`, or  
 2. Use `npm run install:tanit-chrome:launch` (dev) which passes `--load-extension` for that session.
 
-Confirm the extension ID matches `bhpeejlpjkdlbibojmbdhdcondflmban`.
+Confirm the extension ID matches `hophhmifpnfjlknfgofjpbpgmahkhmhh`.
 
 A Chrome Web Store install replaces this step. It does not register the native host.
+
+### E. Choose an agent in Extension options
+
+Requires the updated Windows native host **and** Options page. The `1.1.2` ZIP predates this setting.
+
+- **Automatic** (default): the native host starts a private loopback agent with a fresh key. No server configuration is needed.
+- **Existing server**: use an already running `tanit-cli llm agent --serve` on this PC. Start it with a serve API key and preferably `--consent-ui stream`. Use its HTTP port, not the LAN TLS port or `node serve`. The existing server controls consent and receives the browser context and Chrome tool registration. Only use a server you trust.
+
+Close the Tanit side panel in all windows. In **Extension options**, check **Tanit CLI folder** points to the running CLI if it is not the default. Choose **Existing server**, enter `http://127.0.0.1:8090` (or `http://localhost:<port>`) and its **serve API key**, then **Test and save**. Do not enter a model provider key or pairing token. The host verifies the executable, agent identity and authenticated access before saving. A failed test leaves the previous setting intact.
+
+Windows Credential Manager stores the endpoint, executable path and key for the current Windows user on this PC, shared across Chrome profiles. The extension does not save the key in Chrome storage or display it again. Changing the CLI folder alone does not change a saved server. Re-test after moving the CLI or rotating the key. There is no automatic fallback if the chosen server is unavailable.
+
+To remove the credential, select **Automatic → Use automatic and forget key** before uninstalling, or delete `PolyMech/Tanit/Chrome/Agent` under Windows **Generic Credentials**. This does not stop the external server or revoke its key. Reopen the panel after changing modes.
+
+The connection dot reports the native connection, not provider sign-in. The account label and credit balance come from the local agent's Tanit account. “Budget left” is the spending limit minus current spend, not a prepaid balance. Paired devices cannot use the local account endpoints.
+
+If the picker only shows **Server default**, check `tanit-cli llm info` under the same settings as the server. To use a specific trusted settings file, pass `--settings <path>` before `llm agent --serve` when starting the existing server. An LLM `Unauthorized` error after a turn starts refers to the selected provider, not the extension's serve key.
 
 ## Publish to the Chrome Web Store
 
@@ -137,59 +154,38 @@ Dashboard: [Chrome Web Store Developer Dashboard](https://chrome.google.com/webs
 
 The store item is the MV3 extension only. `tanit-chrome-host.exe` stays in the Tanit install and is registered with `tanit-cli installer` (or `installer chrome`). A store install still needs that registration on each Windows user account.
 
-### 1. Developer account
+### 1. First release checklist
 
-1. Sign in to the dashboard with the PolyMech publisher account.
-2. Pay the one-time developer registration fee and accept the developer agreement.
-3. Verify the contact email.
-4. Complete the trader declaration (name, address, phone). That identity is shown on the listing.
-5. Set the account privacy policy to `https://tanit.polymech.info/privacy`. Confirm that page covers Chrome page content read by this extension, the local native host, and any model provider the user has configured in Tanit.
+**Next: load the rebuilt extension in Chrome and upload `1.1.2` to the existing draft.** Publisher ID: pending. Store item ID: `hophhmifpnfjlknfgofjpbpgmahkhmhh`.
+
+- [x] Generate four Chrome icons and both listing tiles from `src/res/logo_512.png`.
+- [x] Package and check the ZIP: root MV3 manifest, icons, chat chunks, options, no native files, keys, harness or source maps.
+- [x] Draft Chrome disclosures in `pm-pics/src/modules/ecommerce/policies/PrivacyPolicyPage.tsx`.
+- [ ] Sign in with the PolyMech Google account. [Register separately from Play](https://developer.chrome.com/docs/webstore/register) if needed, accept the agreement, pay the one-time fee, enable two-step verification, verify contact email and complete the trader declaration.
+- [x] Record the Chrome Web Store item ID. Reuse this item for updates.
+- [x] Verify the dashboard public key derives the store ID and align the unpacked manifest, Windows host, installer, diagnostics and test constants.
+- [x] Rebuild the local Windows host, CLI and unpacked extension. Refresh and verify per-user native registration with `tanit-cli installer chrome --verify`.
+- [x] Package `1.1.2` and verify the ZIP, manifest and diagnostics ID.
+- [ ] Load the updated unpacked extension and confirm the live bridge connects. Provide a compatible Windows installer to reviewers.
+- [ ] Upload `dist/tanit-chrome-store.zip` to the existing draft. The original `1.1.1` ZIP predates the diagnostics ID change.
+- [ ] Before shipping server options: bump beyond `1.1.2`, rebuild both components, test a wrong key, reconnect, agent reload and forgetting the key. Verify an external agent survives panel close and idle timeout. Review authentication-data disclosures for the optional local serve key.
+- [ ] Record the publisher ID separately for API automation.
+- [ ] Verify streamed consent (`--consent-ui stream`), minimum permissions, data handling and bundled code before certifying the privacy answers.
+- [ ] Deploy the policy and verify the Chrome section at [the public URL](https://tanit.polymech.info/privacy). Check translations.
+- [ ] Capture real screenshots, add listing assets, support contact, privacy answers and reviewer instructions.
+- [ ] Submit for private testing, then install the approved store copy on a clean Windows profile and verify chat, page reading and native messaging before public distribution.
 
 ### 2. Build a store zip
 
-`npm run build:tanit-chrome` writes `dist/extension/tanit-chrome` and sets `manifest.json` `version` from the root `package.json` version (numeric parts only, currently `1.0.78`). Each upload must use a higher version than the item already in the dashboard. Bump the root `package.json` version, then rebuild, before an update.
+On Windows with root, `apps/tanit-chrome` and `apps/chat-next` npm dependencies installed, run `npm run package:tanit-chrome` from the repo root. It runs `npm run chrome:icons`, typechecks the extension, bundles both production entry points into a fresh directory, and writes **`dist/tanit-chrome-store.zip`**. It does not build Windows or Android, upload anything or change the unpacked install. The version comes from root `package.json`.
 
-Stage a copy and drop files the store package must not contain:
+Only runtime files go in the ZIP. Do not zip `dist/extension/tanit-chrome` directly: it can contain native binaries, debug symbols, installer files and stale chunks. The store manifest omits the development `key`. **Never include private keys in any ZIP.**
 
-| Leave out | Why |
-|-----------|-----|
-| `tanit-chrome-host.exe` | Native binary. The store package is the extension. The host ships with Tanit. |
-| `com.polymech.tanit.chrome.json` | Machine-specific host path. Written at install time. |
-| `register-native-host.bat`, `CHROME-SETUP.txt` | Local install helpers. |
-| `harness.html`, `harness.js` | Dev communication test. |
-| `*.map` | Source maps. Not needed in the listing package. |
-| `"key"` in `manifest.json` | Public key for unpacked loads. The dashboard rejects it on upload. |
+### 3. Match the dashboard ID
 
-`manifest.json` must sit at the root of the zip, not inside a folder. No comments in that JSON.
+The unpacked build and store item share `hophhmifpnfjlknfgofjpbpgmahkhmhh`. The `key` in `apps/tanit-chrome/manifest.json` is the public key from **Package → View public key**, without PEM headers or line breaks. See [Google's public key workflow](https://developer.chrome.com/docs/extensions/reference/manifest/key).
 
-```powershell
-$src = "dist\extension\tanit-chrome"
-$stage = "dist\extension\tanit-chrome-store"
-Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
-New-Item $stage -ItemType Directory | Out-Null
-Copy-Item "$src\*" $stage -Recurse
-Remove-Item "$stage\tanit-chrome-host.exe", "$stage\com.polymech.tanit.chrome.json", "$stage\register-native-host.bat", "$stage\CHROME-SETUP.txt", "$stage\harness.html", "$stage\harness.js" -ErrorAction SilentlyContinue
-Get-ChildItem $stage -Recurse -Filter *.map | Remove-Item -Force
-$manifest = Get-Content "$stage\manifest.json" -Raw | ConvertFrom-Json
-$manifest.PSObject.Properties.Remove("key")
-[System.IO.File]::WriteAllText("$stage\manifest.json", ($manifest | ConvertTo-Json -Depth 10) + "`n")
-Compress-Archive -Path "$stage\*" -DestinationPath "dist\tanit-chrome-store.zip" -Force
-```
-
-Open the zip and confirm `manifest.json` is at the top level and has no `key` field. Load unpacked from `dist/extension/tanit-chrome`, which still has `key`. The staged copy without `key` gets a different ID.
-
-### 3. Keep the extension ID
-
-The native host allows only `chrome-extension://bhpeejlpjkdlbibojmbdhdcondflmban/`. That ID comes from the public `key` in `apps/tanit-chrome/manifest.json`. The store ignores that field and assigns the item ID from a private key on the **first** upload. Later uploads cannot change it.
-
-The matching private key is not in the repo. It is a `key.pem` held by the publisher, not the committed public key.
-
-On the first upload only, copy that `key.pem` into the staged folder (same level as `manifest.json`) before `Compress-Archive`. Do not commit it, and delete it from the stage folder after the upload.
-
-After the zip is accepted, open the item and compare **Item ID** to `bhpeejlpjkdlbibojmbdhdcondflmban`.
-
-- Match: continue. Later zips omit `key.pem`.
-- Mismatch: do not submit for public review. Native messaging will fail. Upload a new item with the private key that matches the committed public key. If that key is lost, the store ID is permanent for that item; point `k_extension_id` in `src/win/register_chrome.cpp` and `k_extension_origin` in `src/win/chrome_inspect/chrome_tool_server.cpp` at the new ID, put the dashboard public key into `manifest.json` `key`, and ship a Tanit build that registers the new origin.
+The Windows installer (`src/win/register_chrome.cpp`) and host (`packages/win32/src/chrome/chrome_tool_server.cpp`) accept only this ID. Older binaries and existing registrations still use the previous ID. After installing the updated binaries, run `tanit-cli installer chrome` and load the rebuilt unpacked directory, not the keyless ZIP. Disable the old unpacked copy and check the new ID in `chrome://extensions`.
 
 ### 4. Store listing
 
@@ -197,58 +193,91 @@ In the new item:
 
 1. **Store listing.** Detailed description of Tanit Chat: side-panel chat plus inspection of the page the user is working on, requiring the Tanit app on the same PC. Category: Productivity. Language: English. Official URL: `https://tanit.polymech.info/`.
 2. **Screenshots.** At least one, preferably up to five, 1280×800 (640×400 is accepted). JPEG or PNG without alpha, full bleed, no extra border. Show the side panel on a normal web page.
-3. **Small promo tile.** 440×280, required. This image is uploaded in the listing; it is not the extension icon. Marquee 1400×560 is optional.
+3. **Small promo tile.** [440×280](store/promo-440x280.png), required. Optional [1400×560 marquee](store/promo-1400x560.png). Upload separately from the ZIP.
 4. The 128×128 icon is taken from `icons/icon-128.png` inside the zip.
 
 The manifest `name` (`Tanit Chat`, ≤75 characters) and `description` (≤132 characters) are what Chrome shows after install. Fix them in `apps/tanit-chrome/manifest.json` and upload a new zip; the dashboard cannot edit them.
 
 ### 5. Privacy practices
 
-Single purpose:
+Suggested listing copy:
 
-> Tanit Chat opens a local chat side panel in Chrome and inspects the page the user is working on. It talks only to the Tanit app installed on the same Windows PC.
+> Ask Tanit about the page you're reading without switching windows. Open the Chrome side panel to summarize an article, find a detail on a page or ask Tanit to navigate tabs and fill in forms. One request can trigger several browser actions without a prompt for each step.
+>
+> Requires Tanit for Windows on the same PC. Chat can include tab addresses, titles and page content. Depending on your settings, Tanit can send this context to a cloud AI provider.
 
-Remote code: **No, I am not using remote code.**
+#### Dashboard fields — Privacy practices
 
-Permission justifications:
+Open **Tanit Chat → Privacy practices** in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole). Paste only the quoted paragraphs into their matching fields. These drafts correspond to the `1.1.2` manifest. The checklist below is for the publisher, not listing copy.
 
-| Permission | Justification |
-|------------|----------------|
-| `nativeMessaging` | Connects to `tanit-chrome-host.exe`, installed by Tanit, so chat and page inspection stay on the local PC. |
-| `scripting` | Injects the DOM helper into the tab the user is working with. There is no always-on content script. |
-| `host_permissions` `<all_urls>` | The user can ask about any normal web page. Injection runs for that tab, not as a site-wide content script. |
-| `tabs` | Reads the active tab URL and title, and opens, switches, reloads, or closes tabs when the user asks. |
-| `webNavigation` | Follows frame loads so inspection includes iframes on the chosen tab. |
-| `sidePanel` | Hosts the Tanit chat UI. |
-| `storage` | Stores extension settings on the device. |
-| `activeTab` | Acts on the tab the user invoked. |
-| `declarativeNetRequestWithHostAccess` | Redirects `pm-files-*.local` image requests from the side panel to the local Tanit file server and attaches the local session header. |
+**Single purpose description**
 
-Data use, matching the privacy policy:
+> Tanit Chat is a companion to Tanit for Windows. It lets users ask an AI assistant to read and interact with web pages from the Chrome side panel. For example, users can ask it to summarize a page, find a tab or fill in a form.
 
-- Website content: the DOM of the tab the user asks Tanit to read.
-- User activity: the current tab URL, title, and the tab list for that window, sent to local Tanit for the turn.
-- Authentication information: not collected. Password fields are not read.
-- The extension does not sell data. Page content reaches a cloud model only when the user has configured one in Tanit.
+**activeTab justification**
 
-Certify the limited-use statements in the form. Set the item privacy policy to `https://tanit.polymech.info/privacy`.
+> When a user clicks the Tanit toolbar button, Chrome grants temporary access to the active tab. Tanit uses the current page for tasks such as picking a page element or capturing the visible part of the tab for a chat message.
+
+**declarativeNetRequestWithHostAccess justification**
+
+> The side panel displays local files and media from Tanit for Windows. Rules redirect the extension's own pm-files-*.local requests to the desktop app's local file service and add a session header to matching file and loopback API requests. The rules apply only to requests initiated by this extension, not to traffic initiated by websites.
+
+**Host permission justification (`<all_urls>`)**
+
+> Users can ask Tanit to work on sites that are not known in advance. A task can continue in another tab, on a new site after navigation, or inside a frame from another origin. Temporary access to the original tab does not cover these cases. Host access lets Tanit run its packaged page tools on the pages involved in the task and load local previews from Tanit for Windows.
+
+**nativeMessaging justification**
+
+> Tanit Chat connects to the companion application on the same Windows PC through the com.polymech.tanit.chrome native messaging host. It sends chat requests, tab context and page results to the desktop app and receives replies and browser actions for the task. Depending on the user's settings, the desktop app may send chat and page context to a cloud AI provider.
+
+**scripting justification**
+
+> Tanit runs scripts bundled with the extension in the target page or frame to read text and controls, let users select page elements, and perform actions such as clicking a link or filling a form. These scripts run on demand rather than loading on every page.
+
+**sidePanel justification**
+
+> The Chrome side panel is Tanit Chat's main interface. It keeps the conversation and page selection tools beside the website so users can refer to the page while asking questions and reviewing the assistant's replies.
+
+**storage justification**
+
+> Tanit uses local Chrome storage to remember the user's optional Tanit installation directory, a chat sender identifier and the last chat event received. These values let the extension reconnect to the desktop app and resume receiving chat updates after the background worker restarts.
+
+**tabs justification**
+
+> Tanit reads tab titles and URLs to identify the current page and find other open tabs by name or address. When a task calls for listing tabs, it can return titles and URLs across Chrome windows so the assistant can identify the intended page and switch to it.
+
+**webNavigation justification**
+
+> Some pages display text or controls inside embedded frames. Tanit uses Chrome's getAllFrames API to identify the frames in the target tab and run its page tools in the frame containing the requested content.
+
+#### Data use, certification and saving the draft
+
+- [ ] **Minimum permissions:** test whether `activeTab` adds necessary access alongside `<all_urls>`. Chrome allows visible-tab capture with either permission. If redundant, remove `activeTab`, retest the picker and capture, and upload a higher version instead of claiming both are required. Review whether narrower host permissions can support the same tasks.
+- [ ] **Remote code:** review packaged scripts, native messages and model-directed actions against current policy before answering. Do not assume a local native connection means all processing is local.
+- [ ] **Privacy policy URL:** `https://tanit.polymech.info/privacy`. Verify the deployed page covers the desktop connection, tab context across windows, page content, screenshots, browser actions, cloud providers, retention and deletion.
+- [ ] **Data usage:** compare the actual data flows with the dashboard definitions. Review Web history (open tab URLs and titles), Website content (page text, controls and screenshots), User activity (browser interactions) and Personal communications (chat messages). Check form data, identifiers, authentication information and saved conversations too. Include data passed through the desktop app to providers.
+- [ ] **Certification:** the publisher must verify the [Chrome Web Store user data requirements](https://developer.chrome.com/docs/webstore/program-policies/user-data) and select each applicable certification in the dashboard. Confirm no sale or transfer outside approved uses, no use or transfer unrelated to the item's single purpose, and no use or transfer for creditworthiness or lending. If any statement cannot be confirmed, resolve it before certifying. This is a publisher declaration, not another text field.
+- [ ] Click **Save draft**. Reopen **Privacy practices** and confirm the single purpose, all nine justifications, disclosures and certifications were saved. Check **Unable to publish** again for remaining issues. Saving does not submit the item.
 
 ### 6. Submit
 
-1. **Distribution.** Start with **Private** (trusted testers) or **Unlisted**. Confirm the item ID, install from the store, run `tanit-cli installer chrome`, and check `tanit-cli assistant chrome-inspect status --json` reports `"nativeHost": "connected"`.
-2. **Reviewer notes.** Windows desktop Tanit must be installed. Steps: install Tanit, run `tanit-cli installer`, install this extension, open the side panel, ask it to read an `https` page. `nativeMessaging` and `<all_urls>` are for that user-initiated local bridge.
+1. **Distribution.** Start with **Private** (trusted testers). Unlisted is accessible to anyone with the link.
+2. **Reviewer notes.** Windows desktop Tanit must be installed. Steps: install Tanit, run `tanit-cli installer chrome`, install this extension, open the side panel, ask it to read an `https` page. `nativeMessaging` and `<all_urls>` are for that user-initiated local bridge.
 3. Attach a short screen recording of that flow. Broad host-permission reviews often ask for one.
 4. **Submit for review.** `nativeMessaging` plus `<all_urls>` takes longer than a typical extension.
-5. After approval, publish publicly (or leave it unlisted for enterprise).
+5. After private approval, install from the store, run `tanit-cli installer chrome`, and check `tanit-cli assistant chrome-inspect status --json` reports `"nativeHost": "connected"`. Test the reviewer flow, then change distribution to public and submit as required.
 
 ### 7. Updates
 
 1. Bump the root `package.json` version.
-2. `npm run build:tanit-chrome`, then rebuild the zip **without** `key.pem`.
+2. Run `npm run package:tanit-chrome`.
 3. On the same item, upload the new package and submit for review.
 4. The dashboard can roll the approved version out by percentage.
 
 Publishing a new version does not update `tanit-chrome-host.exe`. Ship host changes with a Tanit release, then reload the extension or restart Chrome.
+
+- [ ] Optional after draft creation: enable [Chrome Web Store API v2](https://developer.chrome.com/docs/webstore/using-api) in the existing Cloud project and link a [dedicated service account](https://developer.chrome.com/docs/webstore/service-accounts) to the publisher. Play credentials do not grant Chrome access.
+- [ ] Add upload, status and explicit submission commands once the publisher and item IDs are known. Keep packaging offline and separate from submission.
 
 ## Verify
 
@@ -283,7 +312,7 @@ After updating `tanit-chrome-host.exe`, reload the extension or restart Chrome s
 
 ## Security notes
 
-- The native host is scoped to extension ID `bhpeejlpjkdlbibojmbdhdcondflmban` via `allowed_origins` in the manifest.
+- The native host is scoped to extension ID `hophhmifpnfjlknfgofjpbpgmahkhmhh` via `allowed_origins` in the manifest.
 - The extension requests broad host permissions (`<all_urls>`) for DOM inspection on arbitrary pages the user picks.
 - Registration is per-user (`HKCU`), not machine-wide.
 
@@ -325,18 +354,18 @@ is still the CLI/daemon entry point; it is not copied into the extension.
 
 - Chrome starts it through `connectNative`.
 - It keeps the existing named-pipe inspection relay working.
-- On the first chat request, it probes the local agent daemon (`/ready`), then
-  starts `tanit-cli --no-gui llm agent --serve` hidden if no compatible daemon is
-  available.
+- On the first agent request, Automatic starts its own hidden `tanit-cli --no-gui llm agent --serve`.
+  Existing server connects only to the configured local CLI. The host checks
+  the listening PID before sending requests; `/ready` alone never authorizes reuse.
 - Production launch uses `CREATE_NO_WINDOW` plus `SW_HIDE`, matching the existing
   hidden realtime-agent launch. Development may opt into a visible console.
-- The daemon binds only to `127.0.0.1` and receives a random per-launch bearer
-  token. The token stays in the native host; it is never written to
-  `localStorage`, extension storage, logs, or the page.
+- Automatic uses a random per-launch bearer on `127.0.0.1`. Existing server
+  passes the user-entered key from Options to the native host for verification
+  and Windows credential storage. Neither mode returns a key to the panel.
 - The native host translates native-messaging messages to HTTP/SSE and sends
   ordered agent events back to the side panel.
-- A daemon is reusable across side-panel reopen/reload. The native host should
-  not kill an already-running compatible daemon it did not start.
+- Reuse requires successful Chrome provider registration. Panel close, reload
+  and idle shutdown terminate only a private child, never an external server.
 - Add an idle shutdown policy for a daemon started by the host. Do not tie an
   active turn to MV3 service-worker suspension.
 
@@ -543,8 +572,9 @@ late response from an older tab state cannot overwrite a newer one.
 
 - Starting chat is user initiated from the side panel. Merely loading the
   extension must not start an agent daemon or issue model requests.
-- Headless consent currently defaults to `auto-deny`. Preserve that until a
-  Chrome consent UI is implemented.
+- The agent server defaults to `--consent-ui stream`. Ask appears as a card in
+  the chat transcript and is answered with `POST /v1/chat/consent`. An existing
+  server started with `auto-deny` blocks those tools until it is restarted.
 - Mutating browser actions require the same policy and consent checks as desktop
   browser-use; the extension is transport, not an authorization bypass.
 - Block Chrome-restricted pages (`chrome://`, Web Store, other extension origins)
@@ -588,7 +618,11 @@ Same shape as OpenDesign: the side panel does not require the Tanit window. `tan
 
 Presets are `GET /v1/models`. A prompt is `POST /v1/chat/completions` with `stream: true`. The host writes each `pmChat` event to the native port as it arrives, and the service worker forwards it on the side panel's port.
 
-OpenDesign layers its own tools by serving `GET /api/agent-tools` and registering `POST /v1/host-tool-providers` (`id` + loopback URL). `tanit-chrome-host` serves that catalog on `127.0.0.1` and registers it as provider `chrome`. The same `browser_*` names are used. The extension injects `domUse.js` for read, find, scope, click, type, select, and batch, and uses `chrome.tabs` for navigation. Each send attaches the active http(s) tab so the model sees the URL. The spawned agent uses `--consent-ui auto-allow` so those writes run without a consent window. That snapshot is also written onto the serve process environment for the turn, so a child `tanit-cli` custom command resolves `${CURRENT_URL}`, `${CURRENT_URL_TITLE}`, and `${BROWSER_TAB_N}` from the Chrome tab rather than the in-app WebView. Chat transcripts are saved through the serve process into the shared session store, spend is `GET /v1/credit`, and a transcript path link opens the file from the extension directory. Live voice stays in that process too: `POST /v1/realtime/start` opens the chat-plugin session, and `GET /v1/realtime/events` pushes `realtimeReady` so the side panel leaves connecting.
+`tanit-chrome-host` serves `GET /api/agent-tools` on loopback and registers provider `chrome` with `POST /v1/host-tool-providers`. Its callback session token is distinct from the agent bearer. The extension injects `domUse.js` for read, find, scope, click, type, select and batch, and uses `chrome.tabs` for navigation. The agent uses `--consent-ui stream`. Each send attaches the active HTTP(S) tab; `${CURRENT_URL}`, `${CURRENT_URL_TITLE}` and `${BROWSER_TAB_N}` resolve from that snapshot. The agent saves transcripts, serves spend via `GET /v1/credit`, and handles live voice via `POST /v1/realtime/start` and `GET /v1/realtime/events`.
+
+**If Page IR works but Rank and catalogs fail:** Page IR is local to Chrome. Ranking needs the machine-local serve key, while commands, recent paths, artifacts, skills and credit need chat access. Native messaging `connected` and `/ready` alone do not prove either. Look for `auth=on` on the spawned child and a successful `chrome browser tools` registration. An HTTP 401 indicates missing or rejected authentication; a 403 indicates denied access. Do not paste a serve key into extension settings or use a phone pairing token. See [agent authorization](../../../packages/llm.cpp/docs/llm-server.md).
+
+**Regression check:** rebuild the Windows host and CLI together (`npm run build:cpp:chrome` with the old host closed). Reopen the panel with a separate agent already running on the default port. Verify the host starts its own child on another port, commands and skills load, a nonempty query against known page text returns a rank response, and a chat turn streams. Reload the agent and repeat. The original daemon must remain running. A signed-out credit response is distinct from HTTP 401.
 
 - [x] Multiplex `source: "tanit-chat"` on the native host and serialize stdout writes.
 - [x] Start `llm agent --serve` on demand and stop the child this host spawned after 60 seconds idle.
@@ -618,7 +652,7 @@ cannot cross into another session's tab. `${CURRENT_URL}` and
 - [x] Add click, type, select, batch, switch, goto, new, reload, and close.
 - [x] Epoch/stale-ref checks stay inside `domUse`.
 - [ ] Return and apply revisioned browser-context updates after navigation.
-- [x] Spawned agent uses `--consent-ui auto-allow` so Chrome mutations are not auto-denied. There is no Chrome consent card.
+- [x] Spawned agent requests streamed consent with `--consent-ui stream`.
 - [ ] Cover iframe, SPA rerender, navigation, restricted-page, and password cases beyond what `domUse` already does.
 
 Exit gate: all eight browser tools pass against Chrome with behavior equivalent
@@ -626,7 +660,8 @@ to the existing in-app WebView backend.
 
 #### Phase 5 - packaging and operations
 
-- [ ] Include side-panel assets in zip/MSI/store staging and audits.
+- [x] Include side-panel HTML, bundle and lazy chunks in the Chrome Web Store ZIP.
+- [ ] Verify side-panel assets in desktop ZIP/MSI staging and audits.
 - [ ] Productize daemon startup/idle cleanup and stale-process recovery.
 - [ ] Add diagnostics for extension, native host, daemon, agent session, and
   selected browser backend.
@@ -715,9 +750,11 @@ Tests:
 
 - Ship `extension/tanit-chrome/` beside `win-x64/` in your zip/MSI layout.
 - Run `tanit-cli installer --no-explorer --no-startmenu` (or your chosen flags) during setup so Chrome registration runs without extra scripts.
-- For forced install, use Chrome enterprise policy `ExtensionInstallForcelist` with the published item ID `bhpeejlpjkdlbibojmbdhdcondflmban` and the Chrome Web Store update URL. The native host registry step is still required unless you automate it via GPO/scripts mirroring `register_chrome.cpp`. See [Publish to the Chrome Web Store](#publish-to-the-chrome-web-store).
+- For forced install, use Chrome enterprise policy `ExtensionInstallForcelist` with the confirmed dashboard item ID and the Chrome Web Store update URL. The native host registry step is still required unless you automate it via GPO/scripts mirroring `register_chrome.cpp`. See [Publish to the Chrome Web Store](#publish-to-the-chrome-web-store).
 
 ## Related docs
 
 - Architecture and picker behavior: `docs/inspect-next-cdp.md`
 - Extension development: `apps/tanit-chrome/README.md`
+
+https://chrome.google.com/u/2/webstore/devconsole/1262ca4f-429a-4f58-9598-bb7a3da37f0c/hophhmifpnfjlknfgofjpbpgmahkhmhh/edit/privacy
