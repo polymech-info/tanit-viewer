@@ -364,11 +364,11 @@ Add a paragraph, run, table, row, cell, sheet, slide, shape, or picture.
 Params:
 - `after` (<span data-cli="meta"><span data-cli="type">string</span></span>)
 - `before` (<span data-cli="meta"><span data-cli="type">string</span></span>)
-- `index` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  0-based for docx.
+- `index` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  0-based insert position for a docx block or a pptx slide.
 - `parent` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Parent office path.
 - `path` (<span data-cli="meta"><span data-cli="type">string</span>, <span data-cli="tag" data-variant="required">required</span></span>)  -  Filesystem path of a .docx, .docm, .xlsx, .xlsm, .pptx, .pptm, .odt, .ods, or .odp file.
 - `props` (<span data-cli="meta"><span data-cli="type">object</span></span>)  -  Properties: text, value, bold, italic, style, color, size, font, fill, preset, animation, background, transition, src, rows, cols, name, ref, x, y, w, h, title,…
-- `type` (<span data-cli="meta"><span data-cli="type">string</span>, <span data-cli="tag" data-variant="required">required</span></span>)  -  paragraph, run, table, row, cell, sheet, slide, shape, or picture.
+- `type` (<span data-cli="meta"><span data-cli="type">string</span>, <span data-cli="tag" data-variant="required">required</span></span>)  -  paragraph, run, table, row, cell, sheet, slide, shape, textbox, or picture.
 
 #### office_set
 

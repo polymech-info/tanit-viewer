@@ -1605,7 +1605,7 @@ Params:
 
 **voice_model**
 - `provider` (<span data-cli="meta"><span data-cli="type">string</span>, <span data-cli="default">default <span data-cli="value">&quot;&quot;</span></span></span>) - TTS provider override. Default: empty → App Settings tts_provider (required).
-- `model` (<span data-cli="meta"><span data-cli="type">string</span>, <span data-cli="default">default <span data-cli="value">&quot;&quot;</span></span>, <span data-cli="tag" data-variant="enum">resolve</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">variables</span> <span data-cli="choice">deep</span></span></span>) - TTS model override. Default: empty → App Settings tts_model; pixlwiz → pixlwiz-speech when unset. moss → moss-tts-nano GGUF bundle.
+- `model` (<span data-cli="meta"><span data-cli="type">string</span>, <span data-cli="default">default <span data-cli="value">&quot;&quot;</span></span>, <span data-cli="tag" data-variant="enum">resolve</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">variables</span> <span data-cli="choice">deep</span></span></span>) - TTS model override. Default: empty → App Settings tts_model. Tanit uses tanit-speech-v4, tanit-speech-turbo, or tanit-speech. moss → moss-tts-nano GGUF bundle.
 - `voice` (<span data-cli="meta"><span data-cli="type">string</span>, <span data-cli="default">default <span data-cli="value">&quot;&quot;</span></span></span>) - Voice id. Default: empty → App Settings tts_voice_id. OpenRouter voices come from the selected model.
 
 **local_tts**
@@ -1693,7 +1693,7 @@ Params:
 **speech_model**
 - `stt` (<span data-cli="meta"><span data-cli="type">stt_route</span>, <span data-cli="default">default <span data-cli="value">{}</span></span></span>) - Dictation STT route {preset,provider,model,options}. Empty {} inherits App Settings. Flat provider/model remain aliases.
 - `provider` (<span data-cli="meta"><span data-cli="type">string</span>, <span data-cli="default">default <span data-cli="value">&quot;&quot;</span></span></span>) - STT provider override (alias of stt.provider). Default: empty → App Settings stt_provider (required).
-- `model` (<span data-cli="meta"><span data-cli="type">string</span>, <span data-cli="default">default <span data-cli="value">&quot;&quot;</span></span>, <span data-cli="tag" data-variant="enum">resolve</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">variables</span> <span data-cli="choice">deep</span></span></span>) - STT model override (alias of stt.model). Default: empty → App Settings stt_model when provider matches; whisper → base.en (fallback; prefer large-v3-turbo when installed); pixlwiz → pixlwiz-speech-to-text.
+- `model` (<span data-cli="meta"><span data-cli="type">string</span>, <span data-cli="default">default <span data-cli="value">&quot;&quot;</span></span>, <span data-cli="tag" data-variant="enum">resolve</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">variables</span> <span data-cli="choice">deep</span></span></span>) - STT model override (alias of stt.model). Default: empty → App Settings stt_model when provider matches; whisper → base.en (fallback; prefer large-v3-turbo when installed). Tanit uses tanit-speech-to-text or tanit-speech-to-text-hq.
 - `providerOptions` (<span data-cli="meta"><span data-cli="type">json_value</span>, <span data-cli="default">default <span data-cli="value">{}</span></span></span>) - Whisper-only options object (alias of stt.options). Defaults: backend=gpu (falls back to cpu), language=auto, threads=0 (auto), flashAttn=auto. Whisper models resolve under ${MODELS_DIR} then exe/../models.
 
 **advanced**
@@ -7575,6 +7575,7 @@ Default block:
 | `custom.command-mvesx1a4-d9aa7` | Settings | `app:settings` | Open settings | selection | `general` |
 | `custom.command-mpxytlpz-bcde4` | Launcher | `app:togglelauncher` | Open launcher menu | selection |  |
 | `custom.command-mv6al70m-6256c` | Actions | `app:toggleactionpane` | Toggle Action Pane | selection |  |
+| `custom.command-app-voice` | Voice Recorder | `app:voice` | Open Voice App | selection |  |
 | `custom.command-712fbd00-f9ac4` | Product | `cli:transform` | Render current selection as a product photo using white studio background | selection; explorer:image; jpg,jpeg,png,gif,bmp,webp,tiff,tif,jpe,jfif,avif,arw->jpg,jpeg,png,gif,bmp,webp,tiff,tif,jpe,jfif,avif,arw | `--prompt`<br>`render this as product shooting, white background, studio`<br>`--json`<br>`${CURRENT_SELECTION}` |
 | `custom.command-mpch9gdx-44982` | Illustration | `cli:transform` | Create technical illustration for current selected images | files; jpg,jpeg,png,gif,bmp,webp,tiff,tif,jpe,jfif,avif,arw->jpg,jpeg,png,gif,bmp,webp,tiff,tif,jpe,jfif,avif,arw | `--src`<br>`${CURRENT_FILE}`<br>`--prompt`<br>`as technical illustration`<br>`--model`<br>`image-generation-deep` |
 | `custom.image-understand-speak` | Speak | `cli:xblox` | Speaks the content of an selected image over the speaker | files; jpg,jpeg,png,gif,bmp,webp,tiff,tif,jpe,jfif,avif,arw-> | `run`<br>`--src`<br>`${TANIT_SCRIPTS}/vision-pipe-speak.xblox`<br>`--CURRENT_FILE`<br>`${CURRENT_FILE}` |

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3 - 15-12
+
+- Tanit Desktop: Native Audio Player, Reader, Monitor, Translator | VibeVoice
+
 ## 1.0.99 - 4-12
 
 - Tanit Viewer/Chat/Android: VFS:sync/cp

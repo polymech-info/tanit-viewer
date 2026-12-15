@@ -55,6 +55,7 @@ custom.command-70eabea6-957e6 (agent,--embed,${CURRENT_FILE},--prompt,...) - Tra
 custom.command-712fbd00-f9ac4 (--prompt,"render this as product shooting, white backgroun...",--json,${CURRENT_SELECTION}) - Render current selection as a product photo using white studio background
 custom.command-7201753fce13ac9f1c6b945856a73c94 (tts-scripted,--srt,${CURRENT_FILE},--dst,...) - Generate timed speech from the selected SRT, VTT, or JSON cues file and save a sibling 48 kHz...
 custom.command-7883566e75cb852699295a0cc2a574c5 (-y,-i,${CURRENT_FILE},-frames:v,...) - Extract the first video frame as a PNG beside the selected video using FFMPEG
+custom.command-app-voice - Open Voice App
 custom.command-e6032eb78cd02485b3bdb4674ef68d5e (--max-width,1024,--aspect,1:1,...) - Resize selected images to 1024 × 1024 squares
 custom.command-edit (${CURRENT_FILE}) - Edit
 custom.command-mpch9gdx-44982 (--src,${CURRENT_FILE},--prompt,"as technical illustration",...) - Create technical illustration for current selected images
