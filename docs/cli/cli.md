@@ -2421,13 +2421,15 @@ Options:
 - `--planner-budget` (<span data-cli="meta"><span data-cli="type">INT</span>, <span data-cli="default">default <span data-cli="value">8</span></span></span>) - Maximum tool schemas the planner may pre-expand before falling back to the full catalog.
 - `--no-parallel-tools` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Disable concurrent tool dispatch and fall back to serial execution. Parallel dispatch (P6) is on by default; use this flag to opt out.
 - `--parallel-tools` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Dispatch all tool calls in a single LLM response concurrently (std::async). On by default — this flag is accepted for compatibility but is a no-op unless --no-parallel-tools was previously applied.
-- `--disable-tools` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Comma- or semicolon-separated enabled tools to omit. Built-ins: list_images, file_glob, file_read, file_search, library_search, search_index, search_query, search_detail, image_resize, image_crop, image_transform, image_create, create_video, image_understand, image_from_camera, ocr_text, write_file, office_create, office_view, office_get, office_query, office_add, office_set, office_remove, office_move, office_swap, office_batch, office_validate, file_compose, download_url, file_str_replace, file_delete, speak, play_file, suspend_voice, audio_transcribe, ask_user, schedule_at, schedule_in, schedule_every, schedule_cancel, schedule_list, memory_read, memory_write, memory_append_event, memory_find, run, run_sequence, info_lookup, ssh_exec, mqtt, modbus_read, modbus_write, service_page_create, service_page_update, service_page_list, service_page_get, service_files_list, service_files_get, service_files_upload, service_files_delete, service_files_link, service_search, create_command, app_inspect_dump, app_inspect_find, app_screenshot, app_click, app_drag, app_open, app_type, app_hotkey, app_close, app_batch, browser_read, browser_find, browser_scope, browser_click, browser_type, browser_select, browser_batch, browser_navigate, app_command. MCP tools use mcp_<server>__<tool>; run `llm agent --help` for a live list. Ineffective with --no-tools
-- `--enable-tools` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Comma- or semicolon-separated tool names to allow (whitelist). Only these tools will be offered to the model; all others are hidden. Overrides --disable-tools. Built-ins: list_images, file_glob, file_read, file_search, library_search, search_index, search_query, search_detail, image_resize, image_crop, image_transform, image_create, create_video, image_understand, image_from_camera, ocr_text, write_file, office_create, office_view, office_get, office_query, office_add, office_set, office_remove, office_move, office_swap, office_batch, office_validate, file_compose, download_url, file_str_replace, file_delete, speak, play_file, suspend_voice, audio_transcribe, ask_user, schedule_at, schedule_in, schedule_every, schedule_cancel, schedule_list, memory_read, memory_write, memory_append_event, memory_find, run, run_sequence, info_lookup, ssh_exec, mqtt, modbus_read, modbus_write, service_page_create, service_page_update, service_page_list, service_page_get, service_files_list, service_files_get, service_files_upload, service_files_delete, service_files_link, service_search, create_command, app_inspect_dump, app_inspect_find, app_screenshot, app_click, app_drag, app_open, app_type, app_hotkey, app_close, app_batch, browser_read, browser_find, browser_scope, browser_click, browser_type, browser_select, browser_batch, browser_navigate, app_command. Ineffective with --no-tools.
+- `--disable-tools` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Comma- or semicolon-separated enabled tools to omit. Built-ins: list_images, file_glob, file_read, file_search, library_search, search_index, search_query, search_detail, image_resize, image_crop, image_transform, image_create, create_video, image_understand, image_from_camera, ocr_text, write_file, office_create, office_view, office_get, office_query, office_add, office_set, office_remove, office_move, office_swap, office_batch, office_validate, file_compose, download_url, file_str_replace, file_delete, speak, play_file, suspend_voice, audio_transcribe, ask_user, schedule_at, schedule_in, schedule_every, schedule_cancel, schedule_list, clock_alarm, memory_read, memory_write, memory_append_event, memory_find, run, run_sequence, info_lookup, ssh_exec, mqtt, modbus_read, modbus_write, service_page_create, service_page_update, service_page_list, service_page_get, service_files_list, service_files_get, service_files_upload, service_files_delete, service_files_link, service_search, create_command, app_inspect_dump, app_inspect_find, app_screenshot, app_click, app_drag, app_open, app_type, app_hotkey, app_close, app_batch, browser_read, browser_find, browser_scope, browser_click, browser_type, browser_select, browser_batch, browser_navigate, app_command. MCP tools use mcp_<server>__<tool>; run `llm agent --help` for a live list. Ineffective with --no-tools
+- `--enable-tools` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Comma- or semicolon-separated tool names to allow (whitelist). Only these tools will be offered to the model; all others are hidden. Overrides --disable-tools. Built-ins: list_images, file_glob, file_read, file_search, library_search, search_index, search_query, search_detail, image_resize, image_crop, image_transform, image_create, create_video, image_understand, image_from_camera, ocr_text, write_file, office_create, office_view, office_get, office_query, office_add, office_set, office_remove, office_move, office_swap, office_batch, office_validate, file_compose, download_url, file_str_replace, file_delete, speak, play_file, suspend_voice, audio_transcribe, ask_user, schedule_at, schedule_in, schedule_every, schedule_cancel, schedule_list, clock_alarm, memory_read, memory_write, memory_append_event, memory_find, run, run_sequence, info_lookup, ssh_exec, mqtt, modbus_read, modbus_write, service_page_create, service_page_update, service_page_list, service_page_get, service_files_list, service_files_get, service_files_upload, service_files_delete, service_files_link, service_search, create_command, app_inspect_dump, app_inspect_find, app_screenshot, app_click, app_drag, app_open, app_type, app_hotkey, app_close, app_batch, browser_read, browser_find, browser_scope, browser_click, browser_type, browser_select, browser_batch, browser_navigate, app_command. Ineffective with --no-tools.
 
 **Session**
 - `--multi-turn` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Enable session memory across turns (default: on).
 - `--single-turn` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Disable session memory and run as one-shot only.
 - `--session-id` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Optional session id used when --multi-turn is enabled (allows continuity across CLI invocations).
+- `--history-policy` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - auto (default): use a usable --seed-file, otherwise the session's own recent turns. client: the seed file owns history, and an empty or unusable seed stays empty.
+- `--seed-file` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - JSON array of {role,content} messages inserted before the live prompt.
 - `--load-snapshot` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - P12: Load a named snapshot before the agent run. Merges the snapshot's memory_state / recent_events into the session context so the agent starts with that knowledge baseline. Name is sanitized to a filename; file lives under <config>/snapshots/<name>.json.
 - `--save-snapshot` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - P12: Save the current session state to a named snapshot after the agent run. Requires --multi-turn (needs an active session). The snapshot captures memory_state + recent_events so the workflow can be restored later via --load-snapshot.
 - `--memory-features` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Override structured-memory feature mask. Accepts a decimal/0xHEX literal or comma-separated flag names with optional +/- deltas. Special tokens: all, default, none. Examples: --memory-features=0x7FF | --memory-features=CaptureWriteArtifacts,InjectItems | --memory-features=default,-ReplayTranscript. Overrides PM_LLM_STRUCTURED_MEMORY_FEATURES. See pm::llm::StructuredMemoryFeature.
@@ -2453,6 +2455,16 @@ Options:
 - `--realtime` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Start a live speech-to-speech voice session over the WebSocket /v1/realtime endpoint (mic + speaker; the full agent is exposed as the run_pm_agent tool). No --prompt is required; if given it seeds the conversation. Runs until Ctrl+C or `--realtime-stop`. Best with router=openai / a realtime model.
 - `--realtime-stop` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Signal a running `--realtime` live voice session (this or another process) to stop cooperatively, then exit. Uses the cross-process session file.
 - `--realtime-status` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Print whether a live `--realtime` voice session is running (add --json for machine-readable output), then exit.
+- `--live` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Start a GPT-Live session (gpt-live-1.2) over WebRTC. Microphone audio uses --input-source. Video is negotiated immediately and stays off until --video-input / --live-marker attaches a camera, screen, or window. A running session accepts --live-video on|off without a new call.
+- `--video-input` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Picture source for --live: a camera name, or a screen spec such as screen:0, screen:0:hwnd=1517682, screen:0:wintitle=Notepad*. Same specs as `video image` and the app picker.
+- `--live-marker` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Open a topmost TANIT-LIVE window and capture it, so a smoke test can confirm the model reads the text TANIT-LIVE-1842.
+- `--live-video` (<span data-cli="meta"><span data-cli="tag" data-variant="enum">one of</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">on</span> <span data-cli="choice">off</span></span></span>) - On a running --live session: on or off. on uses --video-input when set.
+- `--live-mute` (<span data-cli="meta"><span data-cli="tag" data-variant="enum">one of</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">on</span> <span data-cli="choice">off</span></span></span>) - On a running --live session: on mutes the microphone, off unmutes.
+- `--live-stop` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Ask the running GPT-Live session to close, then exit.
+- `--live-status` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Print the running GPT-Live session (add --json), then exit.
+- `--live-seconds` (<span data-cli="meta"><span data-cli="type">INT</span>, <span data-cli="default">default <span data-cli="value">0</span></span></span>) - Stop --live after this many seconds. 0 waits for Ctrl+C or --live-stop.
+- `--live-eagerness` (<span data-cli="meta"><span data-cli="tag" data-variant="enum">one of</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">low</span> <span data-cli="choice">medium</span> <span data-cli="choice">high</span></span></span>) - GPT-Live speech eagerness: low, medium, or high. Empty uses the chat preset.
+- `--live-idle` (<span data-cli="meta"><span data-cli="type">INT</span></span>) - GPT-Live standby after this many idle seconds (5-60). 0 stays active. Unset uses the chat preset.
 - `--realtime-idle-ms` (<span data-cli="meta"><span data-cli="type">INT</span>, <span data-cli="default">default <span data-cli="value">120000</span></span></span>) - Self-stop a live `--realtime` session after this many ms of genuine idle time — no speech, no reply, and no delegated run_pm_agent in flight (a running agent task always keeps the session alive). Stops headless sessions from lingering. 0 = never auto-stop. Default: 120000 (2 min).
 
 **Server**
@@ -2499,15 +2511,129 @@ tanit-cli llm agent
 **Full example**
 
 ```sh
-tanit-cli llm agent -p 'foo' --logging-dir 'foo' --system-prompt 'foo' --planner-prompt 'foo' --include '{}' --embed '{}' --preset 'foo' --runner 'foo' --router 'foo' --model 'foo' --ai-consent-review --ai-consent-router 'foo' --ai-consent-model 'foo' --consent-ui 'foo' --consent-owner 'foo' --ocr-provider 'foo' --ocr-model 'foo' --recognition-provider 'foo' --recognition-model 'foo' --image-provider 'foo' --image-model 'foo' --video-provider 'foo' --video-model 'foo' --api-key 'foo' --base-url 'foo' --timeout-ms 0 --max-iter 0 --no-tools --no-mcp --no-skills --skills --no-planner --planner --planner-budget 8 --no-parallel-tools --parallel-tools --multi-turn --single-turn --session-id 'foo' --load-snapshot 'foo' --save-snapshot 'foo' --memory-features 'foo' --no-replay --scheduler --scheduler-timeout 0 --scheduler-exit-when-idle --disable-tools 'foo' --enable-tools 'foo' --hud --hud-mode 'off' --dry-run --log 'agent.json' --dst 'foo' --type 'responses' --realtime --realtime-stop --realtime-status --serve --host '127.0.0.1' --port 8090 --concurrency 32 --http-workers 0 --serve-api-key 'foo' --fs-jail --lan --lan-port 0 --lan-name 'foo' --pair --pair-scopes 'foo' --lan-devices --lan-revoke 'foo' --host-tool-provider '{}' --realtime-idle-ms 120000 --streaming 'on' --markdown 'auto' --color 'auto' --mic --stt-api-key 'foo' --voice-id 'foo' --no-tts --tts-model-id 'foo' --input 'foo' --input-source 'mic' --desktop 'foo' --mic-gain '1' --desktop-gain '1' --silence-ms 1500 --stt-provider 'elevenlabs' --stt-model 'foo' --tts-provider 'elevenlabs' --tts-model 'foo' --tts-voice-id 'foo'
+tanit-cli llm agent -p 'foo' --logging-dir 'foo' --system-prompt 'foo' --planner-prompt 'foo' --include '{}' --embed '{}' --preset 'foo' --runner 'foo' --router 'foo' --model 'foo' --ai-consent-review --ai-consent-router 'foo' --ai-consent-model 'foo' --consent-ui 'foo' --consent-owner 'foo' --ocr-provider 'foo' --ocr-model 'foo' --recognition-provider 'foo' --recognition-model 'foo' --image-provider 'foo' --image-model 'foo' --video-provider 'foo' --video-model 'foo' --api-key 'foo' --base-url 'foo' --timeout-ms 0 --max-iter 0 --no-tools --no-mcp --no-skills --skills --no-planner --planner --planner-budget 8 --no-parallel-tools --parallel-tools --multi-turn --single-turn --session-id 'foo' --history-policy 'foo' --seed-file 'foo' --load-snapshot 'foo' --save-snapshot 'foo' --memory-features 'foo' --no-replay --scheduler --scheduler-timeout 0 --scheduler-exit-when-idle --disable-tools 'foo' --enable-tools 'foo' --hud --hud-mode 'off' --dry-run --log 'agent.json' --dst 'foo' --type 'responses' --realtime --realtime-stop --realtime-status --live --video-input 'foo' --live-marker --live-video 'on' --live-mute 'on' --live-stop --live-status --live-seconds 0 --live-eagerness 'low' --live-idle -1 --serve --host '127.0.0.1' --port 8090 --concurrency 32 --http-workers 0 --serve-api-key 'foo' --fs-jail --lan --lan-port 0 --lan-name 'foo' --pair --pair-scopes 'foo' --lan-devices --lan-revoke 'foo' --host-tool-provider '{}' --realtime-idle-ms 120000 --streaming 'on' --markdown 'auto' --color 'auto' --mic --stt-api-key 'foo' --voice-id 'foo' --no-tts --tts-model-id 'foo' --input 'foo' --input-source 'mic' --desktop 'foo' --mic-gain '1' --desktop-gain '1' --silence-ms 1500 --stt-provider 'elevenlabs' --stt-model 'foo' --tts-provider 'elevenlabs' --tts-model 'foo' --tts-voice-id 'foo'
 ```
 
 ##### Examples
 
-
-
 For bulk JSON leaf transforms (jq selector + optional sibling `--target`), see **`llm agent each`** and `llm_agent_each_examples.md`.
 
+###### GPT-Live
+
+`--live` starts a GPT-Live WebRTC call (`gpt-live-1.2`, or `tanit-live` on the Tanit proxy). `--realtime` stays the WebSocket voice session. `--prompt` is optional and seeds the call. The session runs until Ctrl+C, `--live-seconds`, or `--live-stop`.
+
+Live router, model, and voice come from Chat → GPT-Live. `--preset`, `--router`, and `--model` override that run. Video is negotiated at start and stays off until `--video-input` or `--live-marker`.
+
+Same session over HTTP: `POST /v1/live/start` on `llm agent --serve` (see [llm_server.md](../api/llm_server.md)).
+
+**Voice only** (mic + speaker; camera stays off)
+
+```sh
+tanit-cli llm agent --live
+tanit-cli llm agent --preset OpenAI --live
+tanit-cli llm agent --live --prompt "Walk me through the open folder."
+```
+
+**Tanit proxy**
+
+```sh
+tanit-cli llm agent --live --router tanit --model tanit-live
+```
+
+**Timed smoke**
+
+```sh
+tanit-cli llm agent --live --live-seconds 30 --live-eagerness medium
+```
+
+###### Camera
+
+`video info` lists camera names. `--video-input` is a case-insensitive name substring, or the default camera when the name matches.
+
+```sh
+tanit-cli video info
+tanit-cli llm agent --live --video-input "NexiGo"
+```
+
+Attach or drop the camera on a running call from another terminal. `off` stops capture and keeps the same session id.
+
+```sh
+tanit-cli llm agent --live-video on --video-input "NexiGo"
+tanit-cli llm agent --live-video off
+```
+
+###### Screen and window
+
+`--video-input` uses the same specs as `video image` and the app picker. `video info` prints the monitor and window list.
+
+```text
+screen:0
+screen:1
+screen:0:hwnd=1517682
+screen:0:wintitle=Notepad*
+```
+
+**Primary work: share a monitor**
+
+```sh
+tanit-cli llm agent --live --video-input screen:0
+```
+
+**One window**
+
+```sh
+tanit-cli llm agent --live --video-input "screen:0:wintitle=Notepad*"
+```
+
+**Switch the running call to a screen**
+
+```sh
+tanit-cli llm agent --live-video on --video-input screen:0
+```
+
+###### Marker smoke
+
+`--live-marker` opens a topmost `TANIT-LIVE` window and captures it. Ask the model to read the text. The expected string is `TANIT-LIVE-1842`.
+
+```sh
+tanit-cli llm agent --preset OpenAI --live --live-marker --video-input "screen:0:wintitle=TANIT-LIVE*"
+```
+
+###### Sound
+
+`--input-source` is `mic` (default), `desktop` (loopback), or `mix`. `audio info` lists device names. `--input` picks the mic. `--desktop` picks the loopback device.
+
+```sh
+tanit-cli audio info
+tanit-cli llm agent --live --input-source mic --input "Microphone"
+tanit-cli llm agent --live --input-source desktop
+tanit-cli llm agent --live --input-source mix --mic-gain 0.8 --desktop-gain 1.0
+```
+
+**Mute the microphone on a running call**
+
+```sh
+tanit-cli llm agent --live-mute on
+tanit-cli llm agent --live-mute off
+```
+
+###### Status and stop
+
+```sh
+tanit-cli llm agent --live-status
+tanit-cli llm agent --live-status --json
+tanit-cli llm agent --live-stop
+```
+
+Status prints `session`, `model`, `video`, `device`, `offer_video`, and `answer_video`. A call with voice and `answer_video: no` did not accept the H.264 m-line.
+
+###### Standby
+
+`--live-idle 0` stays active. `5`–`60` enters standby after that many idle seconds. Unset uses the chat preset.
+
+```sh
+tanit-cli llm agent --live --live-idle 15
+```
 
 #### llm agent decide
 
@@ -10654,7 +10780,7 @@ Options:
 - `--preset` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Chat settings preset name or id. If omitted, uses preset `Default`, or the lone saved preset.
 - `--bind` (<span data-cli="meta"><span data-cli="type">TEXT</span>, <span data-cli="default">default <span data-cli="value">127.0.0.1</span></span></span>) - Interface/address for MCP HTTP. Default: 127.0.0.1 (loopback only).
 - `--port` (<span data-cli="meta"><span data-cli="type">INT:INT in [1 - 65535]</span>, <span data-cli="default">default <span data-cli="value">4444</span></span></span>) - First TCP port to try for MCP HTTP (default 4444; next free port if busy)
-- `--disable-tools` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Comma- or semicolon-separated enabled tools to omit. Built-ins: list_images, file_glob, file_read, file_search, library_search, search_index, search_query, search_detail, image_resize, image_crop, image_transform, image_create, create_video, image_understand, image_from_camera, ocr_text, write_file, office_create, office_view, office_get, office_query, office_add, office_set, office_remove, office_move, office_swap, office_batch, office_validate, file_compose, download_url, file_str_replace, file_delete, speak, play_file, suspend_voice, audio_transcribe, ask_user, schedule_at, schedule_in, schedule_every, schedule_cancel, schedule_list, memory_read, memory_write, memory_append_event, memory_find, run, run_sequence, info_lookup, ssh_exec, mqtt, modbus_read, modbus_write, service_page_create, service_page_update, service_page_list, service_page_get, service_files_list, service_files_get, service_files_upload, service_files_delete, service_files_link, service_search, create_command, app_inspect_dump, app_inspect_find, app_screenshot, app_click, app_drag, app_open, app_type, app_hotkey, app_close, app_batch, browser_read, browser_find, browser_scope, browser_click, browser_type, browser_select, browser_batch, browser_navigate, app_command. MCP tools use mcp_<server>__<tool>; run `llm agent --help` for a live list. Ineffective with --no-tools
+- `--disable-tools` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Comma- or semicolon-separated enabled tools to omit. Built-ins: list_images, file_glob, file_read, file_search, library_search, search_index, search_query, search_detail, image_resize, image_crop, image_transform, image_create, create_video, image_understand, image_from_camera, ocr_text, write_file, office_create, office_view, office_get, office_query, office_add, office_set, office_remove, office_move, office_swap, office_batch, office_validate, file_compose, download_url, file_str_replace, file_delete, speak, play_file, suspend_voice, audio_transcribe, ask_user, schedule_at, schedule_in, schedule_every, schedule_cancel, schedule_list, clock_alarm, memory_read, memory_write, memory_append_event, memory_find, run, run_sequence, info_lookup, ssh_exec, mqtt, modbus_read, modbus_write, service_page_create, service_page_update, service_page_list, service_page_get, service_files_list, service_files_get, service_files_upload, service_files_delete, service_files_link, service_search, create_command, app_inspect_dump, app_inspect_find, app_screenshot, app_click, app_drag, app_open, app_type, app_hotkey, app_close, app_batch, browser_read, browser_find, browser_scope, browser_click, browser_type, browser_select, browser_batch, browser_navigate, app_command. MCP tools use mcp_<server>__<tool>; run `llm agent --help` for a live list. Ineffective with --no-tools
 
 **Example**
 

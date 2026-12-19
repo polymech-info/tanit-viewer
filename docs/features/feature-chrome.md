@@ -12,6 +12,9 @@ hidden: false
 
 # Tanit in Chrome
 
+[Install Chrome Extension](https://chromewebstore.google.com/detail/tanit-chat/hophhmifpnfjlknfgofjpbpgmahkhmhh)
+
+
 Open Tanit beside any page and get things done without switching context.
 
 - Search X/Twitter trends and summarize what people are talking about.
@@ -124,16 +127,3 @@ Point at the exact thing you mean:
 - a table;
 - part of a page.
 
-Then ask what you want done with it.
-
-Read it. Explain it. Translate it. Save it. Compare it. Speak it. Use it in the
-next step.
-
-## The web is only the starting point
-
-A task can begin in Chrome and continue anywhere Tanit can work.
-
-Search the web, use a local file, process an image, transcribe audio, run a
-command, create subtitles, talk by voice, or continue as an XBlox workflow.
-
-**Start with the page. Finish the job.**

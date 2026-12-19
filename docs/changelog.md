@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4 - 19-12
+
+- Tanit Desktop / Android / Chrome: GPT-Live support | Drive & VFS
+
 ## 1.1.3 - 15-12
 
 - Tanit Desktop: Native Audio Player, Reader, Monitor, Translator | VibeVoice

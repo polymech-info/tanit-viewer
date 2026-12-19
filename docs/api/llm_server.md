@@ -52,6 +52,8 @@ Harness: `npm run test:llm-server` (loopback), `test:llm-server:each:live`,
 | POST | `/v1/browser/page-model/rank` | yes | Loopback BM25 rank |
 | POST | `/v1/speak` (+ stop/pause/resume) | yes | TTS path tool |
 | POST/GET | `/v1/realtime/*` | yes | Voice session + SSE |
+| POST/GET | `/v1/live/*` | yes | GPT-Live session + SSE |
+| GET/POST | `/v1/video/*` | yes | Remote viewer: sources, MJPEG, snapshot |
 | POST | `/v1/ui/open`, `/v1/ui/open-file` | yes | Windows UI IPC |
 
 `POST /v1/responses` is **not** mounted — use chat completions.
@@ -711,6 +713,43 @@ Method names match the chat panel (`realtimeTextDelta`, `consentRequest`,
 
 One global realtime session — any authorized caller can replace, stop, or
 subscribe.
+
+---
+
+## GPT-Live
+
+| Method | Path | Body |
+|--------|------|------|
+| GET | `/v1/live/sources` | Cameras, monitors, windows |
+| POST | `/v1/live/preview` | `{ "id" }` still for one source |
+| POST | `/v1/live/start` | `{ "preset", "chat_session_id", "video_input", "video_on", "standby" }` |
+| POST | `/v1/live/stop` | |
+| POST | `/v1/live/mute` | `{ "muted": true }` |
+| POST | `/v1/live/video` | `{ "video": "on"\|"off", "input"? }` |
+| POST | `/v1/live/frame` | `{ "image": "data:image/jpeg;base64,…" }` for `chrome:tab` |
+| GET | `/v1/live/status` | Session status |
+| GET | `/v1/live/events` | SSE `{ method, args }` (`liveReady`, `liveState`, `liveError`, `liveDone`) |
+
+`start` returns `{ "ok": true }` and runs the same C++ GPT-Live session as
+`llm agent --live`. `video_input` is a camera name, `screen:N`,
+`screen:0:hwnd=…`, or `chrome:tab`. `/v1/video/*` is the separate remote
+viewer.
+
+---
+
+## Remote video
+
+| Method | Path | Notes |
+|--------|------|------|
+| GET | `/v1/video/status` | Idle until `POST /v1/video/start` |
+| GET | `/v1/video/sources` | Cameras, monitors, windows. Each `spec` is an `input` |
+| POST | `/v1/video/start` | `{ input?, fps?, mjpegQuality?, bitrateKbps?, includeCursor?, encoder? }` |
+| POST | `/v1/video/stop` | Releases capture |
+| POST | `/v1/video/source` | `{ input }` switch |
+| GET | `/v1/video/mjpeg` | JPEG stream. 409 while idle |
+| GET | `/v1/video/snapshot.jpg` | One JPEG. 409 while idle |
+
+Full contract: `packages/llm.cpp/docs/llm-server.md`.
 
 ---
 

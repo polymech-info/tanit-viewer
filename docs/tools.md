@@ -521,6 +521,19 @@ List saved scheduled tasks (id, title, schedule, execution, enabled, next_run_at
 
 Params:
 
+#### clock_alarm
+
+Hand an ordinary alarm or a countdown to the phone Clock app.
+
+Params:
+- `days` (<span data-cli="meta"><span data-cli="type">array</span></span>)  -  Repeat days for kind=alarm.
+- `hour` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  Local hour for kind=alarm.
+- `kind` (<span data-cli="meta"><span data-cli="tag" data-variant="enum">one of</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">alarm</span> <span data-cli="choice">timer</span></span>, <span data-cli="tag" data-variant="required">required</span></span>)  -  alarm is a Clock time of day.
+- `message` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Label on the Clock alarm or timer.
+- `minute` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  Local minute for kind=alarm.
+- `seconds` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  Countdown length for kind=timer.
+- `vibrate` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  Whether the Clock alarm vibrates.
+
 ---
 
 ### Memory
