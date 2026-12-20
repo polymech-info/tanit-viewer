@@ -30,7 +30,7 @@ The extension **does not** embed the host path. Chrome resolves it through the r
 ## How the bridge works
 
 1. **Tanit** (picker, assistant, CLI) sends requests on the named pipe `\\.\pipe\tanit-chrome-inspect`.
-2. **`tanit-chrome-host.exe`** relays pipe ↔ Chrome native messaging (stdio JSON).
+2. **`tanit-chrome-host.exe`** relays pipe ↔ Chrome native messaging (stdio JSON). A Microsoft Store install copies that host out of WindowsApps on first run, because Chrome cannot start the packaged exe.
 3. **Tanit Chrome MV3 extension** (`background.js`) receives work, injects `domProbe.js`, returns element JSON.
 4. Tanit converts cleaned HTML to markdown when needed.
 
@@ -54,7 +54,7 @@ The registry default value points to a JSON manifest, for example:
 C:\Program Files\Tanit\extension\tanit-chrome\com.polymech.tanit.chrome.json
 ```
 
-That file contains the absolute path to `tanit-chrome-host.exe` and the allowed extension origin.
+That file contains the absolute path to `tanit-chrome-host.exe` and the allowed extension origin. A Store install writes the copied host under the Tanit profile, not the WindowsApps path.
 
 Tanit resolves the extension folder relative to the install root (`../extension/tanit-chrome` when `tanit.exe` lives in `win-x64/`). See `src/core/app_exe_directory.cpp`.
 
@@ -152,7 +152,7 @@ If the picker only shows **Server default**, check `tanit-cli llm info` under th
 
 Dashboard: [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole).
 
-The store item is the MV3 extension only. `tanit-chrome-host.exe` stays in the Tanit install and is registered with `tanit-cli installer` (or `installer chrome`). A store install still needs that registration on each Windows user account.
+The Chrome Web Store item is the MV3 extension only. Zip and installer builds keep `tanit-chrome-host.exe` beside the unpacked extension and register that host with `tanit-cli installer` (or `installer chrome`). A Microsoft Store install copies the host to `%APPDATA%\PolyMech\tanit-chat\extension\tanit-chrome` on first run and registers that copy. Chrome Web Store users install the published extension; they do not Load unpacked from WindowsApps.
 
 ### 1. First release checklist
 

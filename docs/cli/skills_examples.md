@@ -5,7 +5,6 @@ Skills the agent sees live under `config_dir()/skills` (roaming) and `<work>/ski
 ```sh
 tanit-cli skills list
 tanit-cli skills search pdf --limit 5
-tanit-cli skills detail pdf --content
 tanit-cli skills add pdf
 tanit-cli skills remove pdf
 ```

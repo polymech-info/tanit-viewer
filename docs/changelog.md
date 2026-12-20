@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.5 - 20-12
+
+- Tanit Desktop: Filepanel Performance & UI | Tray Service Fixes | MPV Video Player - Subtitles, Zoom/Pan, i18n, Supported File Extensions | GTP-Live: Screen/Window/Custom Source
+
+
 ## 1.1.4 - 19-12
 
 - Tanit Desktop / Android / Chrome: GPT-Live support | Drive & VFS
