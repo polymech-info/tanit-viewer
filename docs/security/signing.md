@@ -310,3 +310,53 @@ On Windows today:
 - CMS/VFS should be treated as remote storage, not a trusted key holder.
 - Machine-to-machine sync should export/import documents or packages, never copy
   raw local secure document blobs.
+
+## Testing
+
+You can test **SmartScreen locally without uploading your EXE anywhere**.
+
+### 1. Verify your SSL.com signature
+
+```powershell
+signtool verify /pa /v /tw .\Tanit.exe
+```
+
+Check for successful verification, your publisher name and a valid timestamp.
+
+### 2. Simulate an Internet download
+
+In PowerShell, on an NTFS drive:
+
+```powershell
+Copy-Item .\Tanit.exe .\Tanit-test.exe
+
+Set-Content .\Tanit-test.exe `
+    -Stream Zone.Identifier `
+    -Value "[ZoneTransfer]`r`nZoneId=3" `
+    -Encoding ASCII
+```
+
+This adds the **Mark of the Web** while preserving your digital signature. [Microsoft Learn](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fscc/6e3f7352-d11c-4d76-8c39-2516a9df36e8?utm_source=chatgpt.com)
+
+Now **double-click `Tanit-test.exe` in Explorer** while connected to the Internet. Launching directly from a terminal may skip the Windows Shell reputation check. [text/plain](https://textslashplain.com/2023/08/23/smartscreen-application-reputation-in-pictures/?utm_source=chatgpt.com)
+
+### 3. Interpret the result
+
+| Result | Meaning |
+|---|---|
+| Opens normally | No SmartScreen warning in this test |
+| Windows protected your PC + your company name | Recognized signature, insufficient reputation |
+| Unknown publisher | Investigate signature or certificate trust |
+| Verified publisher in UAC | Signing works, elevation requested |
+
+### 4. Real-world test
+
+For Tanit, I'd also test the final signed installer on a clean Windows 11 VM.
+
+- Enable **Windows Security → App & browser control → Reputation-based protection → Check apps and files**.
+- Download from your actual HTTPS distribution URL using Edge.
+- Repeat using Chrome and launch through Explorer.
+
+**Important:** Microsoft removed automatic SmartScreen trust for EV certificates in 2024. Both OV and EV certificates now accumulate reputation over time. Microsoft mentions potentially several weeks and hundreds of clean installations, with no published fixed threshold. [Microsoft Learn](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation?utm_source=chatgpt.com)
+
+For Tanit, consistently sign every release, installer, updater and standalone executable using the same publisher identity.

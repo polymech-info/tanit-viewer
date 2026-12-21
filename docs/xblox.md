@@ -727,7 +727,7 @@ Params:
 - `foreground` (<span data-cli="meta"><span data-cli="type">boolean</span>, <span data-cli="default">default <span data-cli="value">false</span></span></span>) - Target the current foreground window.
 
 **options**
-- `force` (<span data-cli="meta"><span data-cli="type">boolean</span>, <span data-cli="default">default <span data-cli="value">false</span></span></span>) - TerminateProcess instead of WM_CLOSE.
+- `force` (<span data-cli="meta"><span data-cli="type">boolean</span>, <span data-cli="default">default <span data-cli="value">false</span></span></span>) - TerminateProcess if WM_CLOSE does not close the window.
 
 **output**
 - `storeAs` (<span data-cli="meta"><span data-cli="type">string</span>, <span data-cli="default">default <span data-cli="value">&quot;&quot;</span></span></span>) - Variable to also store the result in (always sets PREVIOUS).
@@ -7664,3 +7664,4 @@ Default block:
 | `custom.tray` | Tray | `cli:tray` |  | selection | `run`<br>`--json`<br>`--bind`<br>`0.0.0.0` |
 | `custom.command-mwgmwgqd-90902` | MCP | `cli:mcp` |  | selection; json->json | `--json`<br>`--bind`<br>`0.0.0.0` |
 | `custom.command-pair` | Pair Phone | `app:pair` |  | selection | `--json`<br>`--bind`<br>`0.0.0.0` |
+| `custom.command-mxx4ld23-10c62` | Installer | `cli:installer` |  | selection | `--json`<br>`--bind`<br>`0.0.0.0`<br>`--no-chrome` |

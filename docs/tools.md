@@ -599,7 +599,7 @@ Params:
 - `target` (<span data-cli="meta"><span data-cli="type">object</span></span>)  -  Preferred target selector.
 - `text_max_chars` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  Max chars per text/value field.
 - `title` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Backward-compatible alias for target.title.
-- `view` (<span data-cli="meta"><span data-cli="tag" data-variant="enum">one of</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">actions</span> <span data-cli="choice">editable</span> <span data-cli="choice">cells</span> <span data-cli="choice">all</span></span></span>)  -  What to show.
+- `view` (<span data-cli="meta"><span data-cli="tag" data-variant="enum">one of</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">actions</span> <span data-cli="choice">editable</span> <span data-cli="choice">cells</span> <span data-cli="choice">all</span> <span data-cli="choice">clickable</span></span></span>)  -  What to show.
 
 #### app_inspect_find
 
@@ -620,7 +620,7 @@ Params:
 - `target` (<span data-cli="meta"><span data-cli="type">object</span></span>)  -  Optional fresh target if not using session.
 - `title` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Backward-compatible alias for target.title.
 - `value` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Backward-compatible alias for query.value.
-- `view` (<span data-cli="meta"><span data-cli="tag" data-variant="enum">one of</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">actions</span> <span data-cli="choice">editable</span> <span data-cli="choice">cells</span> <span data-cli="choice">all</span></span></span>)  -  Backward-compatible alias for query.view.
+- `view` (<span data-cli="meta"><span data-cli="tag" data-variant="enum">one of</span> <span data-cli="choices" data-variant="enum"><span data-cli="choice">actions</span> <span data-cli="choice">editable</span> <span data-cli="choice">cells</span> <span data-cli="choice">all</span> <span data-cli="choice">clickable</span></span></span>)  -  Backward-compatible alias for query.view.
 
 #### app_screenshot
 
@@ -647,6 +647,8 @@ Params:
 - `controls` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Control filter for selector mode.
 - `count` (<span data-cli="meta"><span data-cli="type">integer</span></span>)
 - `foreground` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)
+- `hud` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  Show the controlled-by overlay, target border, and pointer marker.
+- `hud_label` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Overlay label.
 - `name` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Backward-compatible alias for query.name.
 - `nth` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  Zero-based match index for selector mode.
 - `probe_cells` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)
@@ -701,7 +703,7 @@ Params:
 
 #### app_type
 
-Type Unicode text into the currently focused control.
+Type Unicode text into a targeted window.
 
 Params:
 - `foreground` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  If true, activate the current foreground window first.
@@ -713,7 +715,7 @@ Params:
 
 #### app_hotkey
 
-Send a hotkey combination to the focused (or activated) window.
+Send a hotkey combination to a targeted window.
 
 Params:
 - `foreground` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)
@@ -728,12 +730,12 @@ Params:
 Close a desktop window safely.
 
 Params:
-- `force` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  TerminateProcess instead of WM_CLOSE (requires pid).
-- `foreground` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  Close the current foreground window.
+- `force` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  TerminateProcess if WM_CLOSE does not close the window.
 - `hwnd` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  Window handle (as integer) from a prior dump/find.
 - `pid` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  Process id (e.g.
-- `process` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Process-name substring (used when no pid/hwnd).
-- `title` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Window-title substring (used with pid or alone).
+- `process` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Process-name substring.
+- `title` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Window-title substring.
+- `wait_ms` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  Wait for the window to disappear.
 
 #### app_batch
 
@@ -743,6 +745,8 @@ Params:
 - `actions` (<span data-cli="meta"><span data-cli="type">array</span></span>)  -  Alias for steps.
 - `continue_on_error` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  If true, run remaining steps even after one fails.
 - `default_delay_ms` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  Sleep added after each step that does not set delayMs.
+- `hud` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  Show the controlled-by overlay, target border, and pointer marker.
+- `hud_label` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Overlay label.
 - `steps` (<span data-cli="meta"><span data-cli="type">array</span></span>)  -  Array of step objects, executed in order.
 
 ---

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.7 - 21-12
+
+- Tanit Desktop: Computer Use | VFS | Signed Release
+- Tanit Android: Home Screen Sink | VFS | Media Player
+
 ## 1.1.5 - 20-12
 
 - Tanit Desktop: Filepanel Performance & UI | Tray Service Fixes | MPV Video Player - Subtitles, Zoom/Pan, i18n, Supported File Extensions | GTP-Live: Screen/Window/Custom Source

@@ -9284,7 +9284,7 @@ tanit-cli assistant app-inspect dump
 **Full example**
 
 ```sh
-tanit-cli assistant app-inspect dump --md --probe-cells --foreground --pid 0 --hwnd 0 --process 'foo' --title 'foo' --controls 'foo' --limit 500 --text-max-chars 4096
+tanit-cli assistant app-inspect dump --md --probe-cells --foreground --pid 0 --hwnd 0 --process 'foo' --title 'foo' --controls 'foo' --view 'foo' --limit 500 --text-max-chars 4096
 ```
 
 #### assistant app-inspect dump
@@ -9301,6 +9301,7 @@ Options:
 - `--process` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Case-insensitive process-name substring filter, e.g. notepad.exe.
 - `--title` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Case-insensitive title substring filter.
 - `--controls` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Markdown control filter, e.g. button,menuitem,edit,input,text.
+- `--view` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Optional dump view. clickable keeps named on-screen buttons, links, tabs, radios, checkboxes, switches, and menu items.
 - `--limit` (<span data-cli="meta"><span data-cli="type">INT:INT in [1 - 10000]</span>, <span data-cli="default">default <span data-cli="value">500</span></span></span>) - Maximum useful elements per window.
 - `--text-max-chars` (<span data-cli="meta"><span data-cli="type">INT:INT in [20 - 200000]</span>, <span data-cli="default">default <span data-cli="value">4096</span></span></span>) - Maximum characters per Markdown text/value field.
 
@@ -9313,7 +9314,7 @@ tanit-cli assistant app-inspect dump
 **Full example**
 
 ```sh
-tanit-cli assistant app-inspect dump --md --probe-cells --foreground --pid 0 --hwnd 0 --process 'foo' --title 'foo' --controls 'foo' --limit 500 --text-max-chars 4096
+tanit-cli assistant app-inspect dump --md --probe-cells --foreground --pid 0 --hwnd 0 --process 'foo' --title 'foo' --controls 'foo' --view 'foo' --limit 500 --text-max-chars 4096
 ```
 
 ---
@@ -9413,6 +9414,11 @@ tanit-cli assistant app-find query,--query 'foo' --intent 'application' --all --
 
 Perform replayable computer-use actions: open apps, click, type, and send hotkeys.
 
+Options:
+
+- `--hud` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Show the controlled-by overlay, target border, and pointer marker.
+- `--hud-label` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Overlay label. Default: controlled by Tanit.
+
 **Example**
 
 ```sh
@@ -9422,7 +9428,7 @@ tanit-cli assistant app-use open-app --exe <value>
 **Full example**
 
 ```sh
-tanit-cli assistant app-use open-app --exe 'foo' --args 'foo' --cwd 'foo' --x 0 --y 0 --width 0 --height 0 --wait-ms 1000
+tanit-cli assistant app-use open-app --hud --hud-label 'foo' --exe 'foo' --args 'foo' --cwd 'foo' --x 0 --y 0 --width 0 --height 0 --wait-ms 1000
 ```
 
 #### assistant app-use open-app
@@ -9431,6 +9437,8 @@ Launch an app with optional args/cwd and place its first visible window.
 
 Options:
 
+- `--hud` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Show the controlled-by overlay, target border, and pointer marker.
+- `--hud-label` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Overlay label. Default: controlled by Tanit.
 - `--exe` (<span data-cli="meta"><span data-cli="type">TEXT</span>, <span data-cli="tag" data-variant="required">required</span></span>) - Executable path or name.
 - `--args` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Raw command-line args passed after --exe.
 - `--cwd` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Working directory.
@@ -9449,7 +9457,7 @@ tanit-cli assistant app-use open-app --exe <value>
 **Full example**
 
 ```sh
-tanit-cli assistant app-use open-app --exe 'foo' --args 'foo' --cwd 'foo' --x 0 --y 0 --width 0 --height 0 --wait-ms 1000
+tanit-cli assistant app-use open-app --hud --hud-label 'foo' --exe 'foo' --args 'foo' --cwd 'foo' --x 0 --y 0 --width 0 --height 0 --wait-ms 1000
 ```
 
 ---
@@ -9460,6 +9468,8 @@ Move the cursor to a screen coordinate. Use --api-width/--api-height for scaled 
 
 Options:
 
+- `--hud` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Show the controlled-by overlay, target border, and pointer marker.
+- `--hud-label` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Overlay label. Default: controlled by Tanit.
 - `--x` (<span data-cli="meta"><span data-cli="type">INT</span>, <span data-cli="tag" data-variant="required">required</span></span>) - X coordinate.
 - `--y` (<span data-cli="meta"><span data-cli="type">INT</span>, <span data-cli="tag" data-variant="required">required</span></span>) - Y coordinate.
 - `--api-width` (<span data-cli="meta"><span data-cli="type">INT</span></span>) - Coordinate-space width from an LLM computer-use API.
@@ -9474,7 +9484,7 @@ tanit-cli assistant app-use mouse-move --x 0 --y 0
 **Full example**
 
 ```sh
-tanit-cli assistant app-use mouse-move --x 0 --y 0 --api-width 0 --api-height 0
+tanit-cli assistant app-use mouse-move --hud --hud-label 'foo' --x 0 --y 0 --api-width 0 --api-height 0
 ```
 
 ---
@@ -9486,6 +9496,8 @@ Click a screen coordinate. Supports --button, --count, scaled API coords, and --
 Options:
 
 - `--virtual` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Do not move the physical cursor; post mouse messages.
+- `--hud` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Show the controlled-by overlay, target border, and pointer marker.
+- `--hud-label` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Overlay label. Default: controlled by Tanit.
 - `--x` (<span data-cli="meta"><span data-cli="type">INT</span>, <span data-cli="tag" data-variant="required">required</span></span>) - Screen x coordinate.
 - `--y` (<span data-cli="meta"><span data-cli="type">INT</span>, <span data-cli="tag" data-variant="required">required</span></span>) - Screen y coordinate.
 - `--button` (<span data-cli="meta"><span data-cli="type">TEXT</span>, <span data-cli="default">default <span data-cli="value">left</span></span></span>) - Mouse button: left, right, or middle.
@@ -9502,18 +9514,24 @@ tanit-cli assistant app-use click --x 0 --y 0
 **Full example**
 
 ```sh
-tanit-cli assistant app-use click --virtual --x 0 --y 0 --button 'left' --count 1 --api-width 0 --api-height 0
+tanit-cli assistant app-use click --virtual --hud --hud-label 'foo' --x 0 --y 0 --button 'left' --count 1 --api-width 0 --api-height 0
 ```
 
 ---
 
 #### assistant app-use type
 
-Type UTF-8 text into the currently focused control via Unicode SendInput.
+Type UTF-8 text via Unicode SendInput. Pass --pid/--hwnd/--title/--process to activate that window first.
 
 Options:
 
+- `--hud` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Show the controlled-by overlay, target border, and pointer marker.
+- `--hud-label` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Overlay label. Default: controlled by Tanit.
 - `--text` (<span data-cli="meta"><span data-cli="type">TEXT</span>, <span data-cli="tag" data-variant="required">required</span></span>) - Text to type.
+- `--pid` (<span data-cli="meta"><span data-cli="type">INT</span></span>) - Activate this process id before typing.
+- `--hwnd` (<span data-cli="meta"><span data-cli="type">INT</span></span>) - Activate this window handle before typing.
+- `--title` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Activate a window whose title contains this substring.
+- `--process` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Activate a window whose process name contains this substring.
 
 **Example**
 
@@ -9524,18 +9542,24 @@ tanit-cli assistant app-use type --text <value>
 **Full example**
 
 ```sh
-tanit-cli assistant app-use type --text 'foo'
+tanit-cli assistant app-use type --hud --hud-label 'foo' --text 'foo' --pid 0 --hwnd 0 --title 'foo' --process 'foo'
 ```
 
 ---
 
 #### assistant app-use hotkey
 
-Send a hotkey sequence such as ctrl+s, alt+f, or f5.
+Send a hotkey sequence such as ctrl+s, alt+f, or f5. Pass --pid/--hwnd/--title/--process to activate that window first.
 
 Options:
 
+- `--hud` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Show the controlled-by overlay, target border, and pointer marker.
+- `--hud-label` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Overlay label. Default: controlled by Tanit.
 - `--keys` (<span data-cli="meta"><span data-cli="type">TEXT</span>, <span data-cli="tag" data-variant="required">required</span></span>) - Keys separated by +, comma, or spaces.
+- `--pid` (<span data-cli="meta"><span data-cli="type">INT</span></span>) - Activate this process id before sending the hotkey.
+- `--hwnd` (<span data-cli="meta"><span data-cli="type">INT</span></span>) - Activate this window handle before sending the hotkey.
+- `--title` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Activate a window whose title contains this substring.
+- `--process` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Activate a window whose process name contains this substring.
 
 **Example**
 
@@ -9546,7 +9570,7 @@ tanit-cli assistant app-use hotkey --keys <value>
 **Full example**
 
 ```sh
-tanit-cli assistant app-use hotkey --keys 'foo'
+tanit-cli assistant app-use hotkey --hud --hud-label 'foo' --keys 'foo' --pid 0 --hwnd 0 --title 'foo' --process 'foo'
 ```
 
 ---
@@ -9557,9 +9581,15 @@ Press a single key, hold for --hold-ms, release. Use this when key DURATION matt
 
 Options:
 
+- `--hud` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Show the controlled-by overlay, target border, and pointer marker.
+- `--hud-label` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Overlay label. Default: controlled by Tanit.
 - `--key` (<span data-cli="meta"><span data-cli="type">TEXT</span>, <span data-cli="tag" data-variant="required">required</span></span>) - Single key name (a-z, 0-9, f1..f12, enter, space, left, up, ...).
 - `--hold-ms` (<span data-cli="meta"><span data-cli="type">INT:INT in [0 - 30000]</span>, <span data-cli="default">default <span data-cli="value">50</span></span></span>) - How long to hold the key down (ms). FreePiano / similar apps treat this as note sustain.
 - `--modifiers` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Optional modifiers held during the press, separated by +/,/space (e.g. "ctrl" or "ctrl+shift").
+- `--pid` (<span data-cli="meta"><span data-cli="type">INT</span></span>) - Activate this process id before the key press.
+- `--hwnd` (<span data-cli="meta"><span data-cli="type">INT</span></span>) - Activate this window handle before the key press.
+- `--title` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Activate a window whose title contains this substring.
+- `--process` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Activate a window whose process name contains this substring.
 
 **Example**
 
@@ -9570,7 +9600,7 @@ tanit-cli assistant app-use key-press --key <value>
 **Full example**
 
 ```sh
-tanit-cli assistant app-use key-press --key 'foo' --hold-ms 50 --modifiers 'foo'
+tanit-cli assistant app-use key-press --hud --hud-label 'foo' --key 'foo' --hold-ms 50 --modifiers 'foo' --pid 0 --hwnd 0 --title 'foo' --process 'foo'
 ```
 
 ---
@@ -9581,6 +9611,8 @@ Report cursor position and virtual-screen dimensions; optionally include scaled 
 
 Options:
 
+- `--hud` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Show the controlled-by overlay, target border, and pointer marker.
+- `--hud-label` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Overlay label. Default: controlled by Tanit.
 - `--api-width` (<span data-cli="meta"><span data-cli="type">INT</span></span>) - Coordinate-space width from an LLM computer-use API.
 - `--api-height` (<span data-cli="meta"><span data-cli="type">INT</span></span>) - Coordinate-space height from an LLM computer-use API.
 
@@ -9593,7 +9625,7 @@ tanit-cli assistant app-use cursor-position
 **Full example**
 
 ```sh
-tanit-cli assistant app-use cursor-position --api-width 0 --api-height 0
+tanit-cli assistant app-use cursor-position --hud --hud-label 'foo' --api-width 0 --api-height 0
 ```
 
 ---
@@ -9605,6 +9637,8 @@ Run a JSON app-use action sequence in one process, with per-step delays and wait
 Options:
 
 - `--continue-on-error` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Continue running later steps after a step fails.
+- `--hud` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Show the controlled-by overlay, target border, and pointer marker.
+- `--hud-label` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Overlay label. Default: controlled by Tanit.
 - `--file` (<span data-cli="meta"><span data-cli="type">TEXT</span>, <span data-cli="tag" data-variant="required">required</span></span>) - Batch JSON file: an array or {"steps":[...]} document.
 - `--default-delay-ms` (<span data-cli="meta"><span data-cli="type">INT:INT in [0 - 60000]</span>, <span data-cli="default">default <span data-cli="value">50</span></span></span>) - Default delay after each step (ms).
 - `--speed` (<span data-cli="meta"><span data-cli="type">FLOAT:FLOAT in [0.05 - 20]</span>, <span data-cli="default">default <span data-cli="value">1</span></span></span>) - Replay speed multiplier: 1.0=normal, 0.5=half speed (delays×2), 2.0=double speed. Also settable as top-level JSON key "speed" in the batch file.
@@ -9618,22 +9652,25 @@ tanit-cli assistant app-use batch --file <file>
 **Full example**
 
 ```sh
-tanit-cli assistant app-use batch --continue-on-error --file 'foo' --default-delay-ms 50 --speed '1'
+tanit-cli assistant app-use batch --continue-on-error --hud --hud-label 'foo' --file 'foo' --default-delay-ms 50 --speed '1'
 ```
 
 ---
 
 #### assistant app-use close-app
 
-Close a window gracefully (WM_CLOSE) and wait for the process to exit. Pass --force to TerminateProcess if it doesn't exit within --wait-ms.
+Close a window gracefully (WM_CLOSE) and wait until that window is gone. Requires --pid, --hwnd, --title, or --process. Title/process must match one window. Pass --force to TerminateProcess if the window stays open past --wait-ms.
 
 Options:
 
-- `--pid` (<span data-cli="meta"><span data-cli="type">INT</span></span>) - Target process id.
+- `--hud` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Show the controlled-by overlay, target border, and pointer marker.
+- `--hud-label` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Overlay label. Default: controlled by Tanit.
+- `--pid` (<span data-cli="meta"><span data-cli="type">INT</span></span>) - Target process id from open-app.
 - `--hwnd` (<span data-cli="meta"><span data-cli="type">INT</span></span>) - Target window handle (decimal).
-- `--title` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Find window by title substring.
+- `--title` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Find window by title substring. Must be unique unless --pid/--hwnd is set.
+- `--process` (<span data-cli="meta"><span data-cli="type">TEXT</span></span>) - Find window by process-name substring. Must be unique unless --pid/--hwnd is set.
 - `--force` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - TerminateProcess if graceful close times out.
-- `--wait-ms` (<span data-cli="meta"><span data-cli="type">INT:INT in [0 - 30000]</span>, <span data-cli="default">default <span data-cli="value">2000</span></span></span>) - Wait for process exit (default 2000 ms).
+- `--wait-ms` (<span data-cli="meta"><span data-cli="type">INT:INT in [0 - 30000]</span>, <span data-cli="default">default <span data-cli="value">2000</span></span></span>) - Wait for the window to disappear (default 2000 ms).
 
 **Example**
 
@@ -9644,7 +9681,7 @@ tanit-cli assistant app-use close-app
 **Full example**
 
 ```sh
-tanit-cli assistant app-use close-app --pid 0 --hwnd 0 --title 'foo' --force --wait-ms 2000
+tanit-cli assistant app-use close-app --hud --hud-label 'foo' --pid 0 --hwnd 0 --title 'foo' --process 'foo' --force --wait-ms 2000
 ```
 
 ---
@@ -12004,6 +12041,7 @@ tanit-cli mcp client codebase-memory-mcp ingest_traces --args '{}' --timeout-ms 
 | `custom.tray` | Tray | Daemon | `cli:tray` |  | selection | `run`<br>`--json`<br>`--bind`<br>`0.0.0.0` |
 | `custom.command-mwgmwgqd-90902` | MCP | Daemon | `cli:mcp` |  | selection; json->json | `--json`<br>`--bind`<br>`0.0.0.0` |
 | `custom.command-pair` | Pair Phone | Daemon | `app:pair` |  | selection | `--json`<br>`--bind`<br>`0.0.0.0` |
+| `custom.command-mxx4ld23-10c62` | Installer | Daemon | `cli:installer` |  | selection | `--json`<br>`--bind`<br>`0.0.0.0`<br>`--no-chrome` |
 
 Call custom commands with the exact dotted ID shown above, e.g. `tanit-cli.exe custom.mic-start`.
 Pass `...` extra args after `--` to append them to the configured command without wrapper interception.
