@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.8 - 22-12
+
+- Tanit Desktop: UI Launch & Performance
+- Tanit Android: Paired Peers / mDNS Rebound
+
 ## 1.1.7 - 21-12
 
 - Tanit Desktop: Computer Use | VFS | Signed Release

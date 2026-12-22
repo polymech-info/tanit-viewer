@@ -62,21 +62,27 @@ Harness: `npm run test:llm-server` (loopback), `test:llm-server:each:live`,
 
 ## Auth
 
-When `--serve-api-key` or `TANIT_SERVE_API_KEY` is set, every `/v1/*` route
-except `GET /v1/models` requires one of:
+Loopback is not a credential. Every `/v1/*` route except `GET /v1/models`
+requires one of:
 
 | Header | Value |
 |--------|--------|
 | `Authorization` | `Bearer <key>` |
 | `x-api-key` or `api-key` | `<key>` |
 
-`/health` and `/ready` stay open.
+`/health` and `/ready` stay open. Direct HTTP `GET /v1/models` also stays open
+for discovery.
 
+- Set `--serve-api-key` or `TANIT_SERVE_API_KEY`. `--serve-api-key` wins when both
+  are present.
+- An empty key leaves no serve-key access, even if startup prints `auth=off`.
+  Protected routes then return **401**.
 - **Non-loopback bind without a key is refused at startup.**
-- Empty key on loopback is allowed for local dev and means **full desktop
-  trust** (path tools, sessions, realtime, consent). Upstream hosts (e.g.
-  pm-pics) should always set a serve key and forward **per-user provider
-  credentials in the JSON body**. Never reuse the serve key as a model API key.
+- Host-tool registration, page-model rank, typeahead presets, and name search
+  need both a machine-local request and the serve key.
+- Upstream hosts (e.g. pm-pics) should always set a serve key and forward
+  **per-user provider credentials in the JSON body**. Never reuse the serve key
+  as a model API key.
 
 Missing or wrong key → HTTP **401**:
 
@@ -598,7 +604,8 @@ OpenDesign `mountAgentTools`.
 | POST | `/api/agent-tools/apply-media` | Editor, after `image_transform` / `image_create` |
 
 OpenDesign’s LLM proxy strips the browser `Authorization` / `x-api-key`, injects
-`OPEND_LLM_KEY` when set, and maps `/api/llm/*` → daemon paths (prefix removed).
+the serve bearer (`OPEND_LLM_KEY`, or a per-launch key when OpenDesign starts
+`tanit-cli`), and maps `/api/llm/*` → daemon paths (prefix removed).
 `POST /api/path-tools/call` → `POST /v1/llm/path-tools/call`.
 
 ### `PUT /api/agent-tools/session`
@@ -808,7 +815,7 @@ user.
 
 Recommended host pattern:
 
-1. Bind loopback (or TLS + non-loopback only with a strong `--serve-api-key`).
+1. Bind loopback and set `--serve-api-key` (or TLS + non-loopback with a strong key).
 2. Authenticate end users in the host app.
 3. Forward per-user **provider** credentials in each JSON body (`apiKey` /
    router fields) — never as the serve bearer.
