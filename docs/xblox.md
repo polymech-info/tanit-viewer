@@ -7369,7 +7369,7 @@ Default block:
 
 #### Remote Stream
 
-Start, stop, or inspect a named remote video stream server for the mobile web remote. The current backend launches the same video stream server used by the CLI.
+Start, stop, or inspect a named remote video stream server for the mobile web remote. The backend is the same in-process host used by `video stream --server`.
 
 Params:
 

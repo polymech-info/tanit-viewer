@@ -596,6 +596,7 @@ Params:
 - `probe_cells` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  Force slower visible-cell probing.
 - `process` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Backward-compatible alias for target.process.
 - `session_id` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Cache key for this app tree.
+- `since_revision` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  Pass the previous revision from this session_id to return status:'unchanged' or a compact added/removed/changed delta instead of a full dump.
 - `target` (<span data-cli="meta"><span data-cli="type">object</span></span>)  -  Preferred target selector.
 - `text_max_chars` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  Max chars per text/value field.
 - `title` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Backward-compatible alias for target.title.

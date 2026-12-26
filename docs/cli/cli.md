@@ -1459,7 +1459,7 @@ Options:
 - `--case-sensitive` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Case-sensitive match
 - `--whole-word` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Require word-boundary match
 - `--no-recursive` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Do not recurse into directory inputs
-- `--include-hidden` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Include dot-files and dot-directories
+- `--include-hidden` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Kept for compatibility; ordinary dot names are searched
 - `--no-gitignore` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Search paths that .gitignore would hide
 - `--follow-symlinks` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Follow symbolic links
 - `--no-skip-binary` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Scan binary files
@@ -1717,7 +1717,7 @@ Options:
 - `--case-sensitive` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Case-sensitive match
 - `--whole-word` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Require word-boundary match
 - `--no-recursive` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Do not recurse into directory inputs
-- `--include-hidden` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Include dot-files and dot-directories
+- `--include-hidden` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Kept for compatibility; ordinary dot names are searched
 - `--no-gitignore` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Search paths that .gitignore would hide
 - `--follow-symlinks` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Follow symbolic links
 - `--no-skip-binary` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Scan binary files
@@ -3061,7 +3061,7 @@ tanit-cli node serve
 **Full example**
 
 ```sh
-tanit-cli node serve --host '127.0.0.1' --port 8090 --serve-api-key 'foo' --lan --lan-port 0 --lan-name 'foo' --pair --pair-scopes 'files' --audio-rate 48000 --audio-bits 16
+tanit-cli node serve --host '127.0.0.1' --port 8090 --serve-api-key 'foo' --lan --lan-port 0 --lan-name 'foo' --pair --pair-scopes 'files' --audio-rate 48000 --audio-bits 16 --remote-input
 ```
 
 #### node serve
@@ -3080,6 +3080,7 @@ Options:
 - `--pair-scopes` (<span data-cli="meta"><span data-cli="type">TEXT</span>, <span data-cli="default">default <span data-cli="value">files</span></span></span>) - Scopes on the startup ticket. A node offers files.
 - `--audio-rate` (<span data-cli="meta"><span data-cli="type">INT</span>, <span data-cli="default">default <span data-cli="value">48000</span></span></span>) - Default capture rate when a start omits sampleRate. 16000, 24000, or 48000.
 - `--audio-bits` (<span data-cli="meta"><span data-cli="type">INT</span>, <span data-cli="default">default <span data-cli="value">16</span></span></span>) - Default capture depth when a start omits bits. 16.
+- `--remote-input` (<span data-cli="meta"><span data-cli="tag" data-variant="flag">flag</span></span>) - Mount POST /v1/video/control for paired devices granted Remote input.
 
 **Example**
 
@@ -3090,7 +3091,7 @@ tanit-cli node serve
 **Full example**
 
 ```sh
-tanit-cli node serve --host '127.0.0.1' --port 8090 --serve-api-key 'foo' --lan --lan-port 0 --lan-name 'foo' --pair --pair-scopes 'files' --audio-rate 48000 --audio-bits 16
+tanit-cli node serve --host '127.0.0.1' --port 8090 --serve-api-key 'foo' --lan --lan-port 0 --lan-name 'foo' --pair --pair-scopes 'files' --audio-rate 48000 --audio-bits 16 --remote-input
 ```
 
 ---
