@@ -648,7 +648,7 @@ Params:
 - `controls` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Control filter for selector mode.
 - `count` (<span data-cli="meta"><span data-cli="type">integer</span></span>)
 - `foreground` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)
-- `hud` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  Show the controlled-by overlay, target border, and pointer marker.
+- `hud` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  Show the controlled-by overlay and target border.
 - `hud_label` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Overlay label.
 - `name` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Backward-compatible alias for query.name.
 - `nth` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  Zero-based match index for selector mode.
@@ -746,7 +746,7 @@ Params:
 - `actions` (<span data-cli="meta"><span data-cli="type">array</span></span>)  -  Alias for steps.
 - `continue_on_error` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  If true, run remaining steps even after one fails.
 - `default_delay_ms` (<span data-cli="meta"><span data-cli="type">integer</span></span>)  -  Sleep added after each step that does not set delayMs.
-- `hud` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  Show the controlled-by overlay, target border, and pointer marker.
+- `hud` (<span data-cli="meta"><span data-cli="type">boolean</span></span>)  -  Show the controlled-by overlay and target border.
 - `hud_label` (<span data-cli="meta"><span data-cli="type">string</span></span>)  -  Overlay label.
 - `steps` (<span data-cli="meta"><span data-cli="type">array</span></span>)  -  Array of step objects, executed in order.
 

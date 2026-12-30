@@ -2,6 +2,32 @@
 
 For bulk JSON leaf transforms (jq selector + optional sibling `--target`), see **`llm agent each`** and `llm_agent_each_examples.md`.
 
+###### Serve
+
+`--serve` runs the OpenAI-compatible daemon on `http://127.0.0.1:8090`. `--serve-api-key` is the HTTP bearer for `/v1/*`. `--api-key` is the upstream provider credential.
+
+```sh
+tanit-cli llm agent --serve --serve-api-key test
+```
+
+The listen line prints `auth=on`. `TANIT_SERVE_API_KEY` sets the same bearer when the flag is omitted.
+
+```sh
+curl http://127.0.0.1:8090/health
+curl http://127.0.0.1:8090/v1/models
+```
+
+`GET /v1/models` lists saved chat presets. Use a preset `id` as `model`, for example `Tanit`.
+
+```sh
+curl http://127.0.0.1:8090/v1/chat/completions \
+  -H "Authorization: Bearer test" \
+  -H "Content-Type: application/json" \
+  -d "{\"model\":\"Tanit\",\"messages\":[{\"role\":\"user\",\"content\":\"Say hi.\"}]}"
+```
+
+OpenAI SDK clients set `baseURL` to `http://127.0.0.1:8090/v1` and `apiKey` to the serve key. Cherry Studio uses an **OpenAI-API-compatible** provider with that same host, key, and a preset model id. Full HTTP surface: [llm_server.md](../api/llm_server.md).
+
 ###### GPT-Live
 
 `--live` starts a GPT-Live WebRTC call (`gpt-live-1.2`, or `tanit-live` on the Tanit proxy). `--realtime` stays the WebSocket voice session. `--prompt` is optional and seeds the call. The session runs until Ctrl+C, `--live-seconds`, or `--live-stop`.

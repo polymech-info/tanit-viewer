@@ -36,6 +36,7 @@ Harness: `npm run test:llm-server` (loopback), `test:llm-server:each:live`,
 | GET | `/v1/credit` | yes | PixlWiz budget |
 | GET | `/v1/sysprobe` | yes | Host CPU/mem sample |
 | POST | `/v1/chat/completions` | yes | Agent turn (stream or JSON) |
+| POST | `/v1/responses` | yes | Open Responses: model + optional client `function` tools |
 | POST | `/v1/chat/consent` | yes | Unblock `--consent-ui stream` security consent |
 | POST | `/v1/chat/ask` | yes | Unblock `--consent-ui stream` `ask_user` |
 | GET | `/v1/chat/events` | yes | SSE chat event hub |
@@ -56,7 +57,11 @@ Harness: `npm run test:llm-server` (loopback), `test:llm-server:each:live`,
 | GET/POST | `/v1/video/*` | yes | Remote viewer: sources, MJPEG, snapshot |
 | POST | `/v1/ui/open`, `/v1/ui/open-file` | yes | Windows UI IPC |
 
-`POST /v1/responses` is **not** mounted — use chat completions.
+`POST /v1/chat/completions` stays the **agent** surface (Tanit owns the tool
+loop; request `tools[]` is ignored). `POST /v1/responses` is the **Open
+Responses** surface: omitted/`[]` tools is a raw completion; `type: "function"`
+tools are executed by the **caller**. Hosted `tanit:*` tools and `type: "mcp"`
+run in-loop. Harness: `npm run test:llm-responses`.
 
 ---
 
@@ -74,7 +79,7 @@ requires one of:
 for discovery.
 
 - Set `--serve-api-key` or `TANIT_SERVE_API_KEY`. `--serve-api-key` wins when both
-  are present.
+  are present. `--api-key` is the upstream provider credential, not this bearer.
 - An empty key leaves no serve-key access, even if startup prints `auth=off`.
   Protected routes then return **401**.
 - **Non-loopback bind without a key is refused at startup.**
@@ -735,7 +740,7 @@ subscribe.
 | POST | `/v1/live/video` | `{ "video": "on"\|"off", "input"? }` |
 | POST | `/v1/live/frame` | `{ "image": "data:image/jpeg;base64,…" }` for `chrome:tab` |
 | GET | `/v1/live/status` | Session status |
-| GET | `/v1/live/events` | SSE `{ method, args }` (`liveReady`, `liveState`, `liveError`, `liveDone`) |
+| GET | `/v1/live/events` | SSE `{ method, args }` (`liveReady`, `liveState`, `liveUserTranscript`, `liveTranscriptDelta`, `liveResponseDone`, `liveError`, `liveDone`) |
 
 `start` returns `{ "ok": true }` and runs the same C++ GPT-Live session as
 `llm agent --live`. `video_input` is a camera name, `screen:N`,
@@ -803,6 +808,69 @@ Common `code` values: `unauthorized`, `invalid_json`, `invalid_messages`,
 
 Catalog / session / speak routes often use `{ "ok": false, "error": "…" }` at
 HTTP 200 instead.
+
+---
+
+## Open Responses — `POST /v1/responses`
+
+Contract follows [Open Responses](https://www.openresponses.org/specification)
+(OpenAI Responses shape). Official client: `openai` (`client.responses.create`).
+
+`/v1/chat/completions` stays the product agent. Do not overload it with a
+passthrough tool loop.
+
+### Two surfaces on the same daemon
+
+| | `POST /v1/chat/completions` | `POST /v1/responses` |
+|--|-----------------------------|----------------------|
+| Who runs tools? | Tanit (`run_turn`) | Caller, for `type: "function"` |
+| Request `tools[]` | Ignored | Honored |
+| `tools` omitted / `[]` | Agent still has Tanit builtins | Raw model completion |
+| Typical client | pm-pics / OpenDesign / TanitChat | OpenAI SDK, Places JSON, own orchestrator |
+
+### Milestone 1 (this ship)
+
+- `input` as a string or item array (`message`, `function_call`, `function_call_output`)
+- `instructions`, `stream`, `previous_response_id` (in-memory, process-local)
+- `tools` omitted or `[]` → text `output[]` (`type: "message"`)
+- `tools: [{ "type": "function", "name", "parameters", ... }]` → server returns
+  `type: "function_call"` and **does not execute** the call
+- Client continues with `function_call_output` (stateless `input[]` or
+  `previous_response_id`)
+- `tool_choice`: `"none"` / `"auto"` / `"required"` / named function
+- Unknown hosted types (`web_search`, …) → HTTP 400
+  `unsupported_parameter`
+
+### Milestone 2 (this ship)
+
+- `{ "type": "tanit:tools" }` / `{ "type": "tanit:files" }` run Tanit builtins in-loop
+- Mixed turns: hosted tools finish internally; a client `function_call` yields
+- `{ "type": "mcp", ... }` with per-request auth; guests may only name preset MCP labels
+- LAN/guest: effective hosted tools = requested ∩ `tools.call` grant
+
+### Example (official client)
+
+```js
+import OpenAI from 'openai';
+const client = new OpenAI({ apiKey: process.env.TANIT_SERVE_API_KEY, baseURL: 'http://127.0.0.1:8090/v1' });
+
+const raw = await client.responses.create({ model: 'quick', input: 'Say hi.' });
+
+const first = await client.responses.create({
+  model: 'quick',
+  input: 'Weather in Paris?',
+  tools: [{ type: 'function', name: 'get_weather', parameters: { type: 'object', properties: { city: { type: 'string' } }, required: ['city'] } }],
+});
+// first.output has function_call; caller runs it, then:
+await client.responses.create({
+  model: 'quick',
+  previous_response_id: first.id,
+  input: [{ type: 'function_call_output', call_id: first.output[0].call_id, output: '{"temp_c":18}' }],
+});
+```
+
+Harness: `npm run test:llm-responses` (loopback). Live siblings:
+`test:llm-responses:live`, `test:llm-responses:local-gemma`.
 
 ---
 

@@ -22,7 +22,8 @@ control for that machine: the model, the tools, the shared folders, the
 search index, and the desktop stay there. The phone keeps the conversation,
 the mic, the speakers, and consent. Heavy work — local models on a company
 server, Office edits over a large tree, MCP research tools, computer use,
-browser steps — runs on the desk, not on the handset.
+browser steps, and Chrome page work through the Tanit Chat extension —
+runs on the desk, not on the handset.
 
 The same pairing works on the office Wi‑Fi and across a private Tailscale
 network when you are away from the building.
@@ -62,9 +63,10 @@ Home opens these apps. Each one is its own place; Chat is not the only door.
 |:----|:-------------|
 | **Chat** | Talk to a cloud model on the phone, or to the paired computer's agent. Live voice, files in the turn, tools the host allows. Can generate a short video from a plain prompt, or animate a prior session still, when a video model is set. |
 | **Voice** | One screen for a recording, a live translation, a spoken document, or a sound monitor. The library keeps each kind on its own pill. |
-| **Images** | Generate, edit, and keep picture sessions beside Chat. |
-| **Video** | Generate clips and open them in the phone player. |
-| **Screen Recorder** | Record this phone's screen into a library of clips. Phone sound, the mic, an optional camera, a 9:16 frame, and a shake to pause or stop. A paired computer can supply the audio. |
+| **Images** | Generate, edit, and keep picture and clip sessions beside Chat. |
+| **Video** | Cameras, screens, and recordings. Watch this phone or a paired computer, and record this phone's screen into a library of clips. Phone sound, the mic, an optional camera, a 9:16 frame, and a shake to pause or stop. A paired computer can supply the audio. |
+
+The home sidebar opens **Scheduler** for reminders, agent tasks, and folder-sync jobs.
 
 **Files** opens from the home header (and from Cloud home / Desktop folders
 rows). It is the same browser Chat, Reader, Voice, and the recorder use when
@@ -78,12 +80,13 @@ with Tanit lands on a chooser that suggests Chat, Reader, Images, Video, or
 the player — then opens that app with the file.
 
 A cloud preset keeps the agent on the phone: office create and edit for
-Word, Excel, and PowerPoint, pictures, memory, scheduling while the app is
-open, MCP clients you configure in Settings, and Tanit cloud files. Local
-GGUF models, the full folder search index, skills, and computer use are
-not on the handset. Those stay on a paired computer (or a company host
-that runs the same serve process) — including heavy MCP servers that sit
-next to the data.
+Word, Excel, and PowerPoint, pictures, memory, scheduling, Clock alarms,
+library search across this phone and paired libraries, MCP clients you
+configure in Settings, Tanit cloud files, and SSH. Local GGUF models, the
+folder search index, shell commands, skills, and computer use are not on
+the handset. Those stay on a paired computer (or a company host that runs
+the same serve process) — including heavy MCP servers that sit next to
+the data.
 
 ---
 
@@ -137,10 +140,33 @@ Chat then has two homes. A **cloud** preset talks to the account. A
 tool catalog, shared folders, and consent. Discovery still sees the paired
 machine for screen and voice recording even when the chat preset is cloud.
 
+Pairing stays on this installation. Cloud backup and a device transfer
+leave the pair book, the listener key, and the installation id behind. A
+restore or a new phone pairs again. An in-place app update keeps the pair.
+
 Do not publish this server on the public internet. Being on the same Wi‑Fi
 or the same tailnet is not a grant.
 
 Detail: [Tanit on your network](./feature-network.md#pair-the-phone-once).
+
+---
+
+## Share Tanit Chat in a browser
+
+**Settings → Share Tanit Chat** copies an address another device can open.
+On the same Wi‑Fi, use the LAN address. Away from that network, use the
+Tailscale address with Tailscale running on both devices.
+
+A new browser starts with **Basic** chat for one hour on this phone's
+networks. Chat spends this phone's Tanit account. Folders stay closed.
+Phone tools and MCP stay off until you raise the share preset. If the
+browser is waiting, allow Chat and a current network on that screen.
+Trust the phone once if the browser warns about the certificate.
+
+That guest page is this phone's chat. It is not the Tanit Chat Chrome
+extension. The extension is a side panel on the Windows computer, beside
+Chrome, and it talks to Tanit on that PC. See
+[Tanit in Chrome](./feature-chrome.md).
 
 ---
 
@@ -223,6 +249,14 @@ phone. An unreachable phone keeps the names and marks them offline.
 Opening one then fails until the phone answers. Revoking the phone removes
 the names.
 
+**Tanit Drive** on the Windows computer can also mount those shared phone
+folders as a drive letter in File Explorer. **Settings → Devices** picks
+the letter and **Connect**. Folder labels sit at the letter root
+(`Downloads`, `DCIM`, `Pictures`). The phone letter is read-only. Tanit
+home can take a second letter. The Store app does not install the
+**WinFsp** driver; the computer needs that driver before a letter can
+mount.
+
 The other direction is unchanged. Folders you mark as shared on the
 computer show up in the phone's **Files** Places sidebar, in Chat and
 other pickers, and in the system Documents provider as Tanit. Paths
@@ -252,7 +286,7 @@ does not rename the folder.
 ## Files on the phone
 
 Home **Files**, **Cloud home**, and **Desktop folders** open one browser.
-Chat, Reader, Voice, Images, Video, and Screen Recorder use the same
+Chat, Reader, Voice, Images, and Video use the same
 browser when they ask you to pick a file or a folder.
 
 ### Places
@@ -421,24 +455,32 @@ serve process and the `tools` (and, for the live picture, `video`) scope,
 chat on the phone can ask the agent to look at the screen, click, type, or
 drive an approved browser session on that PC.
 
+Chrome on that computer is a separate door. The
+[Tanit Chat extension](https://chromewebstore.google.com/detail/tanit-chat/hophhmifpnfjlknfgofjpbpgmahkhmhh)
+opens a side panel beside the page, reads the live tab, and can navigate
+or fill forms. The same desktop agent can use that Chrome tab when the
+phone's chat source is the paired computer. Detail:
+[Tanit in Chrome](./feature-chrome.md).
+
 The phone remains the consent surface. The desktop remains the machine
 being operated. Nothing here roots the phone or remote-controls another
 person's device without that serve grant.
 
 Watching a camera, a monitor, or one window uses the same serve process
 (`video` scope). Saving that picture as a file records it on the computer.
-The phone's Screen Recorder still records the phone. A desktop audio source
+The phone's Video app still records the phone. A desktop audio source
 can replace the phone's sound in that clip; the computer's camera and screen
 are a different stream. Detail below, and
 [Video on the network](./feature-network.md#video-watch-it-or-record-it-on-the-computer).
 
 ---
 
-## Screen Recorder
+## Video and screen recording
 
-Screen Recorder is its own app. The list is the library: open a clip, rename
-it, or remove it. **Record** and **Stop** sit at the bottom. Choices live in
-the recording settings sheet. Android still asks before the first capture.
+**Video** on Home is cameras, screens, and recordings. The list is the
+library: open a clip, rename it, or remove it. **Record** and **Stop** sit
+at the bottom. Choices live in the recording settings sheet. Android still
+asks before the first capture.
 
 ### Sound
 
@@ -618,7 +660,9 @@ hardware and the policy.
 | Cloud chat, phone tools, office create/edit in the phone workspace | Chat runs on the computer's agent, models, tools, and shared folders |
 | Voice on this phone: a take, a translation, a reading, or a sound monitor | The same jobs from a computer microphone, or sent to a computer speaker. A lost link shows on the Voice screen and is polled until it returns |
 | Screen recording of the phone, with its sound, mic, and optional camera | The same clip can use the computer's mix instead of the phone's sound |
-| **Files**: this phone, workspace, cloud Home / Posts / Pages, bookmarks; one-way or two-way folder sync between local folders; scheduled sync | Shared folders both ways in Places. Browse and open computer shares; one-way sync into a computer folder. Per-device folder picks and library search on the phone |
+| Share Tanit Chat: a browser guest uses this phone's account for Basic chat | The same share still runs on the phone. Desktop Chat stays a separate pairing |
+| — | Tanit Chat Chrome extension: side panel beside a page on that computer |
+| **Files**: this phone, workspace, cloud Home / Posts / Pages, bookmarks; one-way or two-way folder sync between local folders; scheduled sync | Shared folders both ways in Places. Browse and open computer shares; one-way sync into a computer folder. Per-device folder picks and library search on the phone. Tanit Drive can mount the phone folders as a Windows letter |
 | Reader and viewers for files on the phone | Open a shared desktop file, or a file the agent wrote inside a shared folder |
 | Tanit in the system file picker for cloud Home (when signed in) | Same provider also lists the computer's shared folders |
 | Live voice with this phone's mic and the cloud model | The live button still uses this phone's mic. A separate control steers the desktop voice agent |
@@ -630,13 +674,14 @@ hardware and the policy.
 Pairing does not upload the phone's screen, microphone, or private files.
 Folder access, library search, microphones, cameras, chat, and tools stay
 off until you turn them on, on the device that owns them, over Wi‑Fi or
-Tailscale.
+Tailscale. A restore or a new phone pairs again.
 
 ---
 
 ## Related
 
 - [Tanit on your network](./feature-network.md) — pairing, Tailscale, remote audio and video
+- [Tanit in Chrome](./feature-chrome.md) — side panel, page reading, forms, research
 - [Tanit AI](./feature-ai.md) — models, presets, MCP, policy
 - [Tanit Audio](./feature-audio.md) — record, STT/TTS, voice commands, realtime
 - [Files](./feature-files.md) — desktop browse, SSH/FTP/MTP, index, semantic search, MCP beside large trees
