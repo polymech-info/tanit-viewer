@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.5 - 1-1
+
+- Tanit Desktop/Android: Chat Search, Artifacts, Service Defaults
+
+## 1.1.4 - 31-12
+
+- Tanit Desktop/Android: SQLite Session Store
+- Tanit Desktop: Services | MSVC-Redist/Installer
+
 ## 1.1.2 - 30-12
 
 - Tanit Desktop: Audio Player / Recorder | Mesh: Remote Streaming
